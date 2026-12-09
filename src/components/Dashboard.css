@@ -19,6 +19,12 @@
 }
 .home-action:first-child .home-action-icon { background: var(--accent-blue); color: #fff; }
 .home-action:active .home-action-icon { transform: scale(0.94); }
+.home-budget-progress { width: 100%; max-width: 420px; margin-top: 20px; text-align: left; }
+.home-budget-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; font-size: 12px; color: var(--text-secondary); }
+.home-budget-heading strong { color: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-budget-track { height: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-tertiary); }
+.home-budget-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent-color); transition: width .25s ease; }
+.home-budget-track span.over { background: var(--accent-red); }
 
 /* Income / expense */
 .home-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

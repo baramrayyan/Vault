@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Wallet, Home, PlusCircle, List, PiggyBank, Users, Briefcase, Settings, BarChart2, Edit3 } from 'lucide-react';
+import { Home, PlusCircle, List, PiggyBank, Users, Briefcase, Settings, BarChart2, Edit3 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import './More.css';
 
@@ -13,11 +13,10 @@ const TAB_CONFIG = {
   'debts': { path: '/debts', icon: Users, label: 'Debts', desc: 'Manage who owes you and what you owe' },
   'side-accounts': { path: '/side-accounts', icon: Briefcase, label: 'Side Accounts', desc: 'Manage separate finances for your projects' },
   'convert': { path: '/convert', icon: ({size}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>, label: 'Convert Currency', desc: 'Check live exchange rates' },
-  'wallet': { path: '/wallet', icon: Wallet, label: 'Wallet Sync', desc: 'Log Apple Pay taps automatically' },
   'settings': { path: '/settings', icon: Settings, label: 'Settings', desc: 'Customize themes, currencies and categories' }
 };
 
-const ALL_TABS = ['dashboard', 'add', 'history', 'savings', 'stats', 'debts', 'side-accounts', 'convert', 'wallet'];
+const ALL_TABS = ['dashboard', 'add', 'history', 'savings', 'stats', 'debts', 'side-accounts', 'convert'];
 
 const More = () => {
   const { tabOrder, features } = useFinance();

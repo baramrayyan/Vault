@@ -34,7 +34,9 @@ export const FinanceProvider = ({ children }) => {
   const [savingsGoal, setSavingsGoal] = useState(0);
   const [theme, setTheme] = useState('dark');
   const [currency, setCurrency] = useState('JOD');
+  const [monthlyBudget, setMonthlyBudget] = useState(0);
   const [tabOrder, setTabOrder] = useState(['dashboard', 'add', 'history', 'savings']);
+  const [dashboardActions, setDashboardActions] = useState(['add', 'savings', 'convert']);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [avatar, setAvatar] = useState(null);
   const [excludedFromAvg, setExcludedFromAvg] = useState([]);
@@ -130,7 +132,9 @@ export const FinanceProvider = ({ children }) => {
             if (d.id === 'preferences') {
               setTheme(d.data().theme || 'dark');
               setCurrency(d.data().currency || 'JOD');
+              setMonthlyBudget(Number(d.data().monthlyBudget) || 0);
               if (d.data().tabOrder) setTabOrder(d.data().tabOrder);
+              if (d.data().dashboardActions) setDashboardActions(d.data().dashboardActions);
               if (d.data().features) setFeatures(d.data().features);
               if (d.data().dashboardLayout) setDashboardLayout(d.data().dashboardLayout);
               if (d.data().avatar !== undefined) setAvatar(d.data().avatar);
@@ -329,7 +333,9 @@ export const FinanceProvider = ({ children }) => {
         if (type === 'preferences') {
           if (data.theme) setTheme(data.theme);
           if (data.currency) setCurrency(data.currency);
+          if (data.monthlyBudget !== undefined) setMonthlyBudget(Number(data.monthlyBudget) || 0);
           if (data.tabOrder) setTabOrder(data.tabOrder);
+          if (data.dashboardActions) setDashboardActions(data.dashboardActions);
           if (data.features) setFeatures(data.features);
           if (data.dashboardLayout) setDashboardLayout(data.dashboardLayout);
           if (data.avatar !== undefined) setAvatar(data.avatar);
@@ -534,7 +540,7 @@ export const FinanceProvider = ({ children }) => {
 
   // Calculations
   const monthlyTransactions = transactions.filter(t =>
-    selectedMonth === 'all' || t.date.startsWith(selectedMonth)
+    selectedMonth === 'all' || String(t.date || '').slice(0, 7) === selectedMonth
   );
 
   const income = monthlyTransactions.filter(t => t.type === 'income').reduce((acc, curr) => acc + Number(curr.amount), 0);
@@ -605,7 +611,7 @@ export const FinanceProvider = ({ children }) => {
   return (
     <FinanceContext.Provider value={{
       transactions, monthlyTransactions, debts, sideAccounts: orderedSideAccounts, sideAccountsOrder, reorderSideAccounts, sideAccountTxs, loading, savingsGoal, income, expense, remaining, savingsAdded,
-      theme, currency, categories, selectedMonth, setSelectedMonth, tabOrder, features, dashboardLayout, avatar, excludedFromAvg,
+      theme, currency, monthlyBudget, categories, selectedMonth, setSelectedMonth, tabOrder, dashboardActions, features, dashboardLayout, avatar, excludedFromAvg,
       addTransaction, removeTransaction, updateTransaction, clearTransactions, clearSavingsHistory, completeSavingsGoal, addDebt, removeDebt, settleDebt, clearDebtHistory, addSideAccountTx, removeSideAccountTx, updateSideAccountTx, clearSideAccountTxs, addSideAccount, removeSideAccount, updateSideAccount, updateSettings, formatCurrency, getCurrencySymbol, formatDateToRelative, confirmAction,
       walletCode, walletLog, walletError, createWalletCode, disableWalletSync
     }}>

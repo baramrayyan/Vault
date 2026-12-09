@@ -198,10 +198,13 @@
   color: var(--text-primary);
   border: 1px solid rgba(128,128,128,0.2);
   outline: none;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
+.add-category select { flex: 1 1 130px; }
 .add-category input {
-  flex: 1;
+  flex: 2 1 140px;
 }
 
 .add-category button {
@@ -211,6 +214,8 @@
   padding: 0 16px;
   border-radius: var(--border-radius-sm);
   cursor: pointer;
+  min-width: 48px;
+  min-height: 44px;
 }
 
 .category-lists {
@@ -285,3 +290,217 @@
 .theme-toggle { background: var(--bg-tertiary); border-radius: 12px; padding: 3px; }
 .theme-btn { border-radius: 10px; border: none; font-weight: 600; }
 .theme-btn.active { background: var(--bg-secondary); color: var(--text-primary); }
+
+.settings-subsection { margin-bottom: 20px; }
+.settings-subsection h4 { margin: 0 0 6px; font-size: 15px; }
+.settings-subsection .subtext { margin: 0 0 12px; }
+.settings-action-list { display: flex; flex-direction: column; gap: 8px; }
+.settings-action-row {
+  min-height: 48px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 8px 12px; border-radius: 14px;
+  background: var(--bg-tertiary); border: 1px solid var(--hairline);
+  color: var(--text-primary); box-sizing: border-box;
+}
+.settings-action-toggle, .settings-action-add {
+  display: flex; align-items: center; gap: 10px; color: var(--text-primary);
+  font: inherit; text-align: left;
+}
+.settings-action-toggle { flex: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.settings-action-add { width: 100%; justify-content: flex-start; cursor: pointer; }
+.settings-action-move { display: flex; gap: 6px; }
+.settings-action-move button {
+  width: 36px; height: 36px; border: 0; border-radius: 11px;
+  display: grid; place-items: center; background: var(--bg-secondary);
+  color: var(--text-primary); cursor: pointer;
+}
+.settings-action-move button:disabled { opacity: .35; cursor: not-allowed; }
+.settings-save-btn {
+  width: 100%; margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 999px;
+  color: var(--on-accent); background: var(--accent-blue); font-weight: 700; cursor: pointer;
+}
+.settings-wallet-link {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px;
+  padding: 14px 16px; border: 1px solid var(--hairline); border-radius: 20px;
+  background: var(--bg-secondary); color: var(--text-primary); text-align: left; cursor: pointer;
+}
+.settings-wallet-link > svg:last-child { margin-left: auto; color: var(--text-secondary); }
+.settings-wallet-copy { display: flex; flex-direction: column; gap: 3px; }
+.settings-wallet-copy strong { font-size: 16px; }
+.settings-wallet-copy small { color: var(--text-secondary); font-size: 13px; }
+.settings-budget-setting { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+.settings-budget-setting > div:first-child strong { font-size: 14px; }
+.settings-budget-setting .subtext { margin: 4px 0 0; font-size: 13px; }
+.settings-budget-controls { display: flex; gap: 10px; align-items: center; }
+.settings-budget-input-wrap {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  padding: 0 12px; height: 46px; border-radius: 14px;
+  background: var(--bg-tertiary); color: var(--text-secondary);
+}
+.settings-budget-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; }
+.settings-budget-save { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--accent-blue); color: var(--on-accent); font-weight: 700; cursor: pointer; }
+
+/* Refined settings spacing */
+.settings-container {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  gap: 14px;
+}
+
+.settings-page-header {
+  align-items: center;
+  margin: 2px 2px 4px;
+  gap: 12px;
+}
+
+.settings-page-header h2 {
+  line-height: 1.1;
+}
+
+.settings-header-btns {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-toggle-all-btn,
+.settings-logout-btn {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.settings-accordion-card,
+.settings-wallet-link {
+  border: 1px solid var(--hairline);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.settings-accordion-header {
+  min-height: 78px;
+  padding: 15px 18px;
+  gap: 12px;
+}
+
+.settings-header-left {
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+
+.settings-header-left > div:last-child {
+  min-width: 0;
+}
+
+.settings-header-title {
+  line-height: 1.25;
+}
+
+.settings-header-desc {
+  line-height: 1.35;
+  margin-top: 4px;
+}
+
+.section-chevron {
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+.settings-accordion-body {
+  padding: 20px 18px 22px;
+}
+
+.settings-wallet-link {
+  min-height: 78px;
+  padding: 16px 18px;
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+
+.settings-wallet-link:hover {
+  border-color: color-mix(in srgb, var(--accent-blue) 40%, var(--hairline));
+  background: color-mix(in srgb, var(--accent-blue) 4%, var(--bg-secondary));
+}
+
+.settings-action-row {
+  padding: 8px 10px 8px 14px;
+}
+
+.settings-budget-setting {
+  gap: 14px;
+}
+
+.settings-budget-controls {
+  min-width: 0;
+}
+
+.currency-select {
+  min-height: 44px;
+  max-width: 58%;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-tertiary);
+}
+
+.add-category {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  gap: 10px;
+}
+
+.add-category select {
+  grid-column: 1 / -1;
+  min-height: 46px;
+}
+
+.add-category input {
+  min-height: 46px;
+}
+
+.add-category button {
+  border-radius: 14px;
+}
+
+@media (max-width: 600px) {
+  .settings-container { gap: 12px; }
+
+  .settings-page-header {
+    align-items: flex-start;
+    margin: 2px 2px 6px;
+    gap: 10px;
+  }
+
+  .settings-page-header h2 { font-size: 28px; }
+
+  .settings-header-btns { gap: 6px; }
+
+  .settings-toggle-all-btn,
+  .settings-logout-btn {
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .settings-accordion-header {
+    min-height: 76px;
+    padding: 14px;
+  }
+
+  .settings-header-left { gap: 10px; }
+
+  .settings-header-title { font-size: 15px; }
+
+  .settings-header-desc { font-size: 12px; }
+
+  .settings-accordion-body { padding: 16px 14px 18px; }
+
+  .settings-wallet-link { min-height: 72px; padding: 14px; }
+
+  .settings-budget-controls { align-items: stretch; }
+
+  .settings-budget-save { padding-inline: 14px; }
+}
+
+@media (max-width: 360px) {
+  .settings-page-header { flex-wrap: wrap; }
+  .settings-header-btns { width: 100%; }
+  .settings-header-btns > button { flex: 1; justify-content: center; }
+  .settings-budget-controls { flex-direction: column; }
+  .settings-budget-save { width: 100%; }
+}

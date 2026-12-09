@@ -931,6 +931,20 @@ body.light-theme .time-selector-btn input[type="time"]::-webkit-calendar-picker-
 .ios-submit-pill-btn.ready.income { background: var(--accent-color); color: #fff; }
 .ios-submit-pill-btn.disabled { background: var(--bg-tertiary); color: var(--text-secondary); }
 .ios-submit-pill-btn:not(.disabled):hover { transform: none; }
+.side-account-date-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  color-scheme: dark;
+  font: inherit;
+  box-sizing: border-box;
+}
+.light-theme .side-account-date-input { color-scheme: light; }
+.side-account-date-input:focus { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
 .ios-sheet { background: var(--bg-secondary); border-radius: 24px 24px 0 0; }
 .ios-sheet-type-toggle { background: var(--bg-tertiary); border-radius: 12px; padding: 3px; }
 .ios-sheet-toggle-btn { border-radius: 10px; font-weight: 600; }

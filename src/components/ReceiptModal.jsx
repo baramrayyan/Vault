@@ -84,7 +84,7 @@ const ReceiptModal = ({ transactions, formatCurrency, onClose }) => {
           try {
             await navigator.share({
               files: [file],
-              title: `${docTitle} - FinVault`,
+              title: `${docTitle} - Vault`,
               text: `${docTitle} (${transactions.length} transactions)`
             });
           } catch (e) {
@@ -233,7 +233,7 @@ const ReceiptModal = ({ transactions, formatCurrency, onClose }) => {
           </table>
 
           <div className="clean-pdf-footer">
-            <span>FinVault</span>
+            <span>Vault</span>
           </div>
         </div>
       </div>

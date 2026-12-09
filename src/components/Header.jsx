@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
-import { Calendar, ChevronDown, Check, Settings as SettingsIcon, MoreHorizontal, Sliders, Wallet as WalletIcon } from 'lucide-react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Calendar, ChevronDown, Check, Settings as SettingsIcon, MoreHorizontal, Sliders, ArrowLeft } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import './Header.css';
 
 const Header = () => {
   const { selectedMonth, setSelectedMonth, avatar } = useFinance();
   const { currentUser } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isDashboard = location.pathname === '/';
   const showMonthPicker = ['/', '/history', '/add'].includes(location.pathname);
   
@@ -97,10 +98,19 @@ const Header = () => {
           {avatar ? <img src={avatar} alt="Profile" /> : <span>{currentUser?.displayName?.charAt(0) || 'U'}</span>}
         </NavLink>
       ) : (
-        <NavLink to="/" className="header-brand">
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="header-logo" />
-          <h1 className="header-title">FinVault</h1>
-        </NavLink>
+        <>
+          <button type="button" className="header-back-btn" onClick={() => {
+            if (location.state?.from) navigate(location.state.from);
+            else if (window.history.state?.idx > 0) navigate(-1);
+            else navigate('/');
+          }} aria-label="Go back to previous tab">
+            <ArrowLeft size={20} />
+          </button>
+          <NavLink to="/" className="header-brand">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vault logo" className="header-logo" />
+            <h1 className="header-title">Vault</h1>
+          </NavLink>
+        </>
       )}
       
       <div className="header-actions">
@@ -162,12 +172,6 @@ const Header = () => {
         )}
 
         {isDashboard && (
-          <NavLink to="/wallet" className="header-icon-btn" aria-label="Wallet Sync" title="Wallet Sync">
-            <WalletIcon size={19} />
-          </NavLink>
-        )}
-
-        {isDashboard && (
           <div className="header-foldable-container" ref={menuRef}>
             <button 
               type="button"
@@ -201,20 +205,6 @@ const Header = () => {
                   <div className="foldable-item-text">
                     <span className="foldable-item-title">Settings</span>
                     <span className="foldable-item-sub">Preferences, profile & tabs</span>
-                  </div>
-                </NavLink>
-
-                <NavLink 
-                  to="/wallet" 
-                  className="header-foldable-item" 
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <div className="foldable-item-icon">
-                    <WalletIcon size={16} />
-                  </div>
-                  <div className="foldable-item-text">
-                    <span className="foldable-item-title">Wallet Sync</span>
-                    <span className="foldable-item-sub">Log Apple Pay taps automatically</span>
                   </div>
                 </NavLink>
 

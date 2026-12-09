@@ -2,8 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves the app at /FinVault/. The Replit preview passes its own BASE_PATH and PORT.
-const base = process.env.BASE_PATH || '/FinVault/';
+// GitHub Pages serves the app at /Vault/. The Replit preview passes its own BASE_PATH and PORT.
+const base = process.env.BASE_PATH || '/Vault/';
 const port = process.env.PORT ? Number(process.env.PORT) : 5173;
 
 export default defineConfig({
@@ -19,8 +19,8 @@ export default defineConfig({
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       manifest: {
-        name: 'FinVault - Financial Manager',
-        short_name: 'FinVault',
+        name: 'Vault - Financial Manager',
+        short_name: 'Vault',
         description: 'Track your income, expenses, and savings seamlessly.',
         theme_color: '#000000',
         background_color: '#000000',

@@ -118,6 +118,12 @@ const TransactionForm = ({
     }
     return new Date().getDate().toString();
   });
+  const [fullDate, setFullDate] = useState(() => {
+    if (initialTransaction?.date) return String(initialTransaction.date).slice(0, 10);
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  });
   const [time, setTime] = useState(() => {
     if (initialTransaction && initialTransaction.date && initialTransaction.date.includes('T')) {
       return initialTransaction.date.split('T')[1].substring(0, 5);
@@ -132,6 +138,7 @@ const TransactionForm = ({
   const [showDateModal, setShowDateModal] = useState(false);
   const [showConverter, setShowConverter] = useState(false);
   const [isSuccessFeedback, setIsSuccessFeedback] = useState(false);
+  const isSideAccountEntry = selectedAccountId !== 'main';
 
   const noteInputRef = useRef(null);
 
@@ -242,7 +249,7 @@ const TransactionForm = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expression, hasOperator, calculatedAmount, onCancel, type, category, reason, day, time, selectedAccountId, selectedMonth]);
+  }, [expression, hasOperator, calculatedAmount, onCancel, type, category, reason, day, time, fullDate, selectedAccountId, selectedMonth]);
 
   const handleCancelToDashboard = () => {
     if (onCancel) {
@@ -268,14 +275,16 @@ const TransactionForm = ({
     }
 
     const paddedDay = day.toString().padStart(2, '0');
-    const fullDate = `${yearMonth}-${paddedDay}T${time}:00`;
+    const transactionDate = isSideAccountEntry
+      ? `${fullDate}T${time}:00`
+      : `${yearMonth}-${paddedDay}T${time}:00`;
 
     const txData = {
       type,
       amount: calculatedAmount,
       category: category || (categories?.[type]?.[0] || 'General'),
       reason: reason ? reason.trim() : '',
-      date: fullDate
+      date: transactionDate
     };
 
     if (selectedAccountId === 'main') {
@@ -315,6 +324,8 @@ const TransactionForm = ({
     const d = new Date();
     d.setDate(d.getDate() + daysOffset);
     setDay(d.getDate().toString());
+    const pad = value => String(value).padStart(2, '0');
+    setFullDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
   };
 
   return (
@@ -694,14 +705,24 @@ const TransactionForm = ({
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
-                Day of Month
+              <label htmlFor={isSideAccountEntry ? 'side-account-date' : undefined} style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+                {isSideAccountEntry ? 'Date' : 'Day of Month'}
               </label>
-              <DayPicker
-                yearMonth={selectedMonth === 'all' ? `${new Date().getFullYear()}-${(new Date().getMonth() + 1).toString().padStart(2, '0')}` : selectedMonth}
-                selectedDay={day}
-                onSelectDay={setDay}
-              />
+              {isSideAccountEntry ? (
+                <input
+                  id="side-account-date"
+                  type="date"
+                  className="side-account-date-input"
+                  value={fullDate}
+                  onChange={event => setFullDate(event.target.value)}
+                />
+              ) : (
+                <DayPicker
+                  yearMonth={selectedMonth === 'all' ? `${new Date().getFullYear()}-${(new Date().getMonth() + 1).toString().padStart(2, '0')}` : selectedMonth}
+                  selectedDay={day}
+                  onSelectDay={setDay}
+                />
+              )}
             </div>
 
             <div style={{ marginBottom: '20px' }}>

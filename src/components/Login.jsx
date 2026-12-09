@@ -46,7 +46,7 @@ const Login = () => {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="auth-logo" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vault logo" className="auth-logo" />
         <h2>Welcome Back</h2>
         <p>Login to access your financial vault.</p>
 

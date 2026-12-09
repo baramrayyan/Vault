@@ -1,8 +1,8 @@
 {
-  "name": "finvault",
+  "name": "vault",
   "private": true,
   "version": "0.0.1",
-  "homepage": "https://baramrayyan.github.io/FinVault",
+  "homepage": "https://baramrayyan.github.io/Vault",
   "type": "module",
   "scripts": {
     "test": "npm run build && gh-pages -d dist",

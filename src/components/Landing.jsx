@@ -8,7 +8,7 @@ const Landing = () => {
   return (
     <div className="landing-container">
       <main className="landing-main">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="landing-logo" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vault logo" className="landing-logo" />
         <h1 className="landing-title">Your money,<br />in one place.</h1>
         <p className="landing-subtitle">Track spending, savings, debts and side accounts on your iPhone.</p>
       </main>

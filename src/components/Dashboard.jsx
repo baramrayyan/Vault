@@ -2,7 +2,7 @@ import React from 'react';
 import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
-import { TrendingUp, TrendingDown, PiggyBank, AlertCircle, CheckCircle2, Plus, RefreshCw, CreditCard, ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { TrendingUp, TrendingDown, PiggyBank, AlertCircle, CheckCircle2, Plus, RefreshCw, ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
 import './Dashboard.css';
 import './DashboardDebts.css';
 
@@ -17,7 +17,7 @@ const DEFAULT_LAYOUT = [
 ];
 
 const Dashboard = () => {
-  const { income, expense, savingsGoal, remaining, debts, loading, formatCurrency, savingsAdded, settleDebt, formatDateToRelative, monthlyTransactions, features, selectedMonth, dashboardLayout, excludedFromAvg, transactions } = useFinance();
+  const { income, expense, savingsGoal, remaining, debts, loading, formatCurrency, savingsAdded, settleDebt, formatDateToRelative, monthlyTransactions, features, selectedMonth, dashboardLayout, dashboardActions, monthlyBudget, excludedFromAvg } = useFinance();
   useAuth();
 
   const totalOwed = debts.filter(d => d.type === 'owe' && d.status !== 'settled').reduce((acc, curr) => acc + Number(curr.amount), 0);
@@ -62,11 +62,33 @@ const Dashboard = () => {
         <span className="home-hero-label">Remaining balance · {monthLabel}</span>
         <h1 className="home-hero-amount">{formatCurrency(remaining)}</h1>
         <div className="home-actions">
-          <Link to="/add" className="home-action"><span className="home-action-icon"><Plus size={22} /></span>Add</Link>
-          {features?.savings !== false && <Link to="/savings" className="home-action"><span className="home-action-icon"><PiggyBank size={21} /></span>Savings</Link>}
-          <Link to="/convert" className="home-action"><span className="home-action-icon"><RefreshCw size={20} /></span>Convert</Link>
-          <Link to="/wallet" className="home-action"><span className="home-action-icon"><CreditCard size={20} /></span>Wallet</Link>
+          {(dashboardActions || ['add', 'savings', 'convert']).map(action => {
+            if (action === 'savings' && features?.savings === false) return null;
+            const config = {
+              add: { path: '/add', label: 'Add', icon: Plus },
+              savings: { path: '/savings', label: 'Savings', icon: PiggyBank },
+              convert: { path: '/convert', label: 'Convert', icon: RefreshCw }
+            }[action];
+            if (!config) return null;
+            const Icon = config.icon;
+            return (
+              <Link to={config.path} className="home-action" key={action}>
+                <span className="home-action-icon"><Icon size={21} /></span>{config.label}
+              </Link>
+            );
+          })}
         </div>
+        {monthlyBudget > 0 && (
+          <div className="home-budget-progress">
+            <div className="home-budget-heading">
+              <span>Monthly spending target</span>
+              <strong>{formatCurrency(expense)} / {formatCurrency(monthlyBudget)}</strong>
+            </div>
+            <div className="home-budget-track" role="progressbar" aria-label="Monthly spending target" aria-valuemin={0} aria-valuemax={monthlyBudget} aria-valuenow={Math.min(expense, monthlyBudget)}>
+              <span className={expense >= monthlyBudget ? 'over' : ''} style={{ width: `${Math.min(100, (expense / monthlyBudget) * 100)}%` }} />
+            </div>
+          </div>
+        )}
       </section>
     ),
     'stats': (
@@ -263,7 +285,7 @@ const Dashboard = () => {
     return rendered;
   };
 
-  const recentTx = [...(transactions || [])]
+  const recentTx = [...(monthlyTransactions || [])]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 5);
 

@@ -68,7 +68,7 @@ const PWAInstallPrompt = () => {
           {isIOS ? (
             <p>Tap <Share size={14} style={{verticalAlign: 'middle', margin: '0 2px'}} /> then "Add to Home Screen" <PlusSquare size={14} style={{verticalAlign: 'middle', margin: '0 2px'}} />.</p>
           ) : (
-            <p>Install FinVault for a better native experience.</p>
+            <p>Install Vault for a better native experience.</p>
           )}
         </div>
         {!isIOS && (

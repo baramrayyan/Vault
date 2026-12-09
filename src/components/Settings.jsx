@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import AvatarEditor from 'react-avatar-editor';
 import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
-import { 
-  Moon, Sun, Trash2, Plus, CheckSquare, Square, LogOut, ArrowUp, ArrowDown, 
-  Edit2, Check, X, ChevronDown, LayoutDashboard, User, Sliders, ToggleRight, 
-  Layers, Tag, CheckCircle2, RotateCcw
+import {
+  Moon, Sun, Trash2, Plus, CheckSquare, Square, LogOut, ArrowUp, ArrowDown,
+  Edit2, Check, X, ChevronDown, LayoutDashboard, User, Sliders, ToggleRight,
+  Layers, Tag, CheckCircle2, RotateCcw, Wallet, ArrowRight
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import './Settings.css';
@@ -20,8 +20,13 @@ const ALL_TABS = [
   { id: 'stats', label: 'Yearly Stats' },
   { id: 'debts', label: 'Debts' },
   { id: 'side-accounts', label: 'Side Accounts' },
-  { id: 'convert', label: 'Convert Currency' },
-  { id: 'wallet', label: 'Wallet Sync' }
+  { id: 'convert', label: 'Convert Currency' }
+];
+
+const DASHBOARD_ACTIONS = [
+  { id: 'add', label: 'Add transaction' },
+  { id: 'savings', label: 'Savings' },
+  { id: 'convert', label: 'Convert currency' }
 ];
 
 const DEFAULT_DASHBOARD_LAYOUT = [
@@ -35,7 +40,7 @@ const DEFAULT_DASHBOARD_LAYOUT = [
 ];
 
 const Settings = () => {
-  const { theme, currency, categories, tabOrder, features, excludedFromAvg, dashboardLayout, updateSettings, confirmAction } = useFinance();
+  const { theme, currency, monthlyBudget, categories, tabOrder, dashboardActions, features, excludedFromAvg, dashboardLayout, updateSettings, confirmAction } = useFinance();
   const { currentUser, logout, updateUserName, updateUserPassword } = useAuth();
   const navigate = useNavigate();
 
@@ -71,6 +76,7 @@ const Settings = () => {
 
   // Dashboard layout customization state (moved from Dashboard)
   const [localDashboardLayout, setLocalDashboardLayout] = useState([]);
+  const [localDashboardActions, setLocalDashboardActions] = useState(dashboardActions || ['add', 'savings', 'convert']);
   const [layoutSavedMsg, setLayoutSavedMsg] = useState('');
 
   useEffect(() => {
@@ -87,6 +93,28 @@ const Settings = () => {
     });
     setLocalDashboardLayout(merged);
   }, [dashboardLayout]);
+
+  useEffect(() => {
+    setLocalDashboardActions(dashboardActions || ['add', 'savings', 'convert']);
+  }, [dashboardActions]);
+
+  const toggleDashboardAction = (id) => {
+    setLocalDashboardActions(prev => prev.includes(id) ? prev.filter(action => action !== id) : [...prev, id]);
+  };
+
+  const moveDashboardAction = (index, direction) => {
+    setLocalDashboardActions(prev => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
+  const saveDashboardActions = () => {
+    updateSettings('preferences', { dashboardActions: localDashboardActions });
+  };
 
   const moveDashboardWidget = (index, dir) => {
     const newLayout = [...localDashboardLayout];
@@ -123,17 +151,23 @@ const Settings = () => {
   // Categories state
   const [newCat, setNewCat] = useState({ type: 'expense', name: '' });
   const [editingCat, setEditingCat] = useState({ type: null, oldName: null, newName: '' });
-  
+
   // Avatar state
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarScale, setAvatarScale] = useState(1.2);
   const editorRef = useRef(null);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
-  
+
   // Profile state
   const [newName, setNewName] = useState(currentUser?.displayName || '');
   const [newPassword, setNewPassword] = useState('');
   const [authMsg, setAuthMsg] = useState({ type: '', text: '' });
+  const [monthlyBudgetDraft, setMonthlyBudgetDraft] = useState(String(monthlyBudget || ''));
+  const [budgetSaved, setBudgetSaved] = useState(false);
+
+  useEffect(() => {
+    setMonthlyBudgetDraft(monthlyBudget ? String(monthlyBudget) : '');
+  }, [monthlyBudget]);
 
   const isDemo = currentUser?.email === 'demo@finvault.com';
 
@@ -143,6 +177,14 @@ const Settings = () => {
 
   const handleCurrencyChange = (e) => {
     updateSettings('preferences', { theme, currency: e.target.value, tabOrder, features });
+  };
+
+  const handleSaveMonthlyBudget = () => {
+    const value = Math.max(0, Number(monthlyBudgetDraft) || 0);
+    updateSettings('preferences', { monthlyBudget: value });
+    setMonthlyBudgetDraft(value ? String(value) : '');
+    setBudgetSaved(true);
+    setTimeout(() => setBudgetSaved(false), 2000);
   };
 
   const handleToggleTab = (id) => {
@@ -198,7 +240,7 @@ const Settings = () => {
     if (idx !== -1) {
       updated[editingCat.type][idx] = editingCat.newName.trim();
       updateSettings('categories', updated);
-      
+
       // Update in excludedFromAvg if it's an expense
       if (editingCat.type === 'expense' && excludedFromAvg?.includes(editingCat.oldName)) {
         const newExcluded = excludedFromAvg.map(c => c === editingCat.oldName ? editingCat.newName.trim() : c);
@@ -220,7 +262,7 @@ const Settings = () => {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     if (isDemo) return setAuthMsg({ type: 'error', text: "Demo account cannot be modified." });
-    
+
     try {
       if (newName && newName !== currentUser.displayName) {
         await updateUserName(newName);
@@ -251,14 +293,14 @@ const Settings = () => {
       <div className="settings-page-header">
         <h2 className="section-title" style={{margin: 0}}>Settings</h2>
         <div className="settings-header-btns">
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={toggleAll}
             className="settings-toggle-all-btn"
           >
             {allOpen ? 'Collapse All' : 'Expand All'}
           </button>
-          <button 
+          <button
             onClick={handleLogout}
             className="settings-logout-btn"
           >
@@ -267,177 +309,9 @@ const Settings = () => {
         </div>
       </div>
 
-      {/* 1. CUSTOMIZE DASHBOARD (Moved to Settings) */}
+      {/* ACCOUNT PROFILE */}
       <div className="settings-accordion-card glass-panel">
-        <div 
-          className="settings-accordion-header"
-          onClick={() => toggleSection('dashboard')}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="settings-header-left">
-            <div className="settings-header-icon">
-              <LayoutDashboard size={20} color="var(--accent-blue)" />
-            </div>
-            <div>
-              <h3 className="settings-header-title">Customize Dashboard</h3>
-              <p className="settings-header-desc">Reorder and toggle widgets on your dashboard</p>
-            </div>
-          </div>
-          <div className={`section-chevron ${openSections.dashboard ? 'rotated' : ''}`}>
-            <ChevronDown size={20} />
-          </div>
-        </div>
-
-        {openSections.dashboard && (
-          <div className="settings-accordion-body">
-            <p className="subtext" style={{ marginBottom: '16px' }}>
-              Show, hide, or reorder widgets to tailor your dashboard to your habits.
-            </p>
-
-            {layoutSavedMsg && (
-              <div style={{
-                background: 'color-mix(in srgb, var(--accent-color) 15%, transparent)',
-                color: 'var(--accent-color)',
-                padding: '12px 16px',
-                borderRadius: '8px',
-                marginBottom: '16px',
-                fontSize: '14px',
-                fontWeight: '600',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}>
-                <CheckCircle2 size={18} /> {layoutSavedMsg}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-              {localDashboardLayout.map((widget, index) => (
-                <div 
-                  key={widget.id} 
-                  style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'space-between', 
-                    padding: '12px 16px', 
-                    background: 'var(--bg-tertiary)', 
-                    borderRadius: '8px', 
-                    opacity: widget.visible ? 1 : 0.6, 
-                    border: widget.visible ? '1px solid var(--accent-blue)' : '1px solid transparent', 
-                    transition: 'all 0.2s ease' 
-                  }}
-                >
-                  <div 
-                    onClick={() => toggleDashboardWidget(index)}
-                    style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer', flex: 1 }}
-                  >
-                    <div style={{ 
-                      width: '22px', 
-                      height: '22px', 
-                      borderRadius: '6px', 
-                      border: '2px solid var(--accent-blue)', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'center', 
-                      background: widget.visible ? 'var(--accent-blue)' : 'transparent', 
-                      transition: 'all 0.2s ease' 
-                    }}>
-                      {widget.visible && <Check size={14} color="var(--on-accent)" strokeWidth={3} />}
-                    </div>
-                    <span style={{ fontWeight: widget.visible ? '600' : 'normal', fontSize: '15px' }}>
-                      {widget.label}
-                    </span>
-                  </div>
-                  
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button 
-                      type="button"
-                      onClick={() => moveDashboardWidget(index, -1)} 
-                      disabled={index === 0} 
-                      style={{ 
-                        background: 'var(--bg-secondary)', 
-                        border: 'none', 
-                        color: 'var(--text-primary)', 
-                        padding: '6px 8px', 
-                        borderRadius: '6px', 
-                        cursor: index === 0 ? 'not-allowed' : 'pointer', 
-                        opacity: index === 0 ? 0.3 : 1 
-                      }}
-                      title="Move Up"
-                    >
-                      <ArrowUp size={16} />
-                    </button>
-                    <button 
-                      type="button"
-                      onClick={() => moveDashboardWidget(index, 1)} 
-                      disabled={index === localDashboardLayout.length - 1} 
-                      style={{ 
-                        background: 'var(--bg-secondary)', 
-                        border: 'none', 
-                        color: 'var(--text-primary)', 
-                        padding: '6px 8px', 
-                        borderRadius: '6px', 
-                        cursor: index === localDashboardLayout.length - 1 ? 'not-allowed' : 'pointer', 
-                        opacity: index === localDashboardLayout.length - 1 ? 0.3 : 1 
-                      }}
-                      title="Move Down"
-                    >
-                      <ArrowDown size={16} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button 
-                type="button"
-                onClick={handleSaveDashboardLayout} 
-                style={{ 
-                  flex: 1,
-                  background: 'var(--accent-blue)', 
-                  color: 'white', 
-                  border: 'none', 
-                  padding: '12px 18px', 
-                  borderRadius: '8px', 
-                  fontWeight: 'bold', 
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px'
-                }}
-              >
-                <Check size={18} /> Save Layout
-              </button>
-              <button 
-                type="button"
-                onClick={handleResetDashboardLayout} 
-                style={{ 
-                  background: 'var(--bg-tertiary)', 
-                  color: 'var(--text-primary)', 
-                  border: '1px solid var(--hairline-strong)', 
-                  padding: '12px 18px', 
-                  borderRadius: '8px', 
-                  fontWeight: 'bold', 
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px'
-                }}
-              >
-                <RotateCcw size={16} /> Reset
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2. ACCOUNT PROFILE */}
-      <div className="settings-accordion-card glass-panel">
-        <div 
+        <div
           className="settings-accordion-header"
           onClick={() => toggleSection('profile')}
           role="button"
@@ -472,10 +346,10 @@ const Settings = () => {
             <form onSubmit={handleUpdateProfile} style={{display: 'flex', flexDirection: 'column', gap: '16px'}}>
               <div>
                 <label style={{display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-secondary)'}}>Display Name</label>
-                <input 
-                  type="text" 
-                  value={newName} 
-                  onChange={e => setNewName(e.target.value)} 
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={e => setNewName(e.target.value)}
                   disabled={isDemo}
                   style={{
                     width: '100%', padding: '12px', borderRadius: 'var(--border-radius-sm)',
@@ -486,8 +360,8 @@ const Settings = () => {
               </div>
               <div>
                 <label style={{display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-secondary)'}}>Profile Picture</label>
-                <input 
-                  type="file" 
+                <input
+                  type="file"
                   accept="image/*"
                   onChange={e => {
                     const file = e.target.files[0];
@@ -497,7 +371,7 @@ const Settings = () => {
                       setShowAvatarModal(true);
                     }
                     e.target.value = null;
-                  }} 
+                  }}
                   style={{
                     width: '100%', padding: '12px', borderRadius: 'var(--border-radius-sm)',
                     background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
@@ -507,10 +381,10 @@ const Settings = () => {
               </div>
               <div>
                 <label style={{display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-secondary)'}}>New Password</label>
-                <input 
-                  type="password" 
-                  value={newPassword} 
-                  onChange={e => setNewPassword(e.target.value)} 
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
                   disabled={isDemo}
                   placeholder="Leave blank to keep current"
                   style={{
@@ -528,9 +402,9 @@ const Settings = () => {
         )}
       </div>
 
-      {/* 3. PREFERENCES */}
+      {/* PREFERENCES */}
       <div className="settings-accordion-card glass-panel">
-        <div 
+        <div
           className="settings-accordion-header"
           onClick={() => toggleSection('preferences')}
           role="button"
@@ -570,13 +444,292 @@ const Settings = () => {
                 {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
+
+            <div className="settings-budget-setting">
+              <div>
+                <strong>Monthly spending target</strong>
+                <p className="subtext">Show your spending progress on the dashboard. Set 0 to turn it off.</p>
+              </div>
+              <div className="settings-budget-controls">
+                <label className="settings-budget-input-wrap">
+                  <span>{currency.split(' ').pop()}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={monthlyBudgetDraft}
+                    onChange={event => setMonthlyBudgetDraft(event.target.value)}
+                    aria-label="Monthly spending target"
+                    placeholder="0"
+                  />
+                </label>
+                <button type="button" className="settings-budget-save" onClick={handleSaveMonthlyBudget}>
+                  {budgetSaved ? 'Saved' : 'Save target'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* 4. FEATURE TOGGLES */}
+      {/* WALLET SYNC */}
+      <button type="button" className="settings-wallet-link" onClick={() => navigate('/wallet')}>
+        <span className="settings-header-icon"><Wallet size={20} color="var(--accent-blue)" /></span>
+        <span className="settings-wallet-copy">
+          <strong>Wallet Sync</strong>
+          <small>Connect Apple Pay transaction alerts</small>
+        </span>
+        <ArrowRight size={18} />
+      </button>
+
+      {/* DASHBOARD WIDGETS AND SHORTCUTS */}
       <div className="settings-accordion-card glass-panel">
-        <div 
+        <div
+          className="settings-accordion-header"
+          onClick={() => toggleSection('dashboard')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="settings-header-left">
+            <div className="settings-header-icon">
+              <LayoutDashboard size={20} color="var(--accent-blue)" />
+            </div>
+            <div>
+              <h3 className="settings-header-title">Customize Dashboard</h3>
+              <p className="settings-header-desc">Reorder and toggle widgets on your dashboard</p>
+            </div>
+          </div>
+          <div className={`section-chevron ${openSections.dashboard ? 'rotated' : ''}`}>
+            <ChevronDown size={20} />
+          </div>
+        </div>
+
+        {openSections.dashboard && (
+          <div className="settings-accordion-body">
+            <div className="settings-subsection">
+              <h4>Dashboard buttons</h4>
+              <p className="subtext">Choose which shortcuts appear below your balance and set their order.</p>
+              <div className="settings-action-list">
+                {localDashboardActions.map((id, index) => {
+                  const action = DASHBOARD_ACTIONS.find(item => item.id === id);
+                  if (!action) return null;
+                  return (
+                    <div className="settings-action-row" key={id}>
+                      <button type="button" className="settings-action-toggle" onClick={() => toggleDashboardAction(id)} aria-pressed="true">
+                        <CheckSquare size={19} color="var(--accent-blue)" />
+                        <span>{action.label}</span>
+                      </button>
+                      <div className="settings-action-move">
+                        <button type="button" onClick={() => moveDashboardAction(index, -1)} disabled={index === 0} aria-label={`Move ${action.label} up`}><ArrowUp size={16} /></button>
+                        <button type="button" onClick={() => moveDashboardAction(index, 1)} disabled={index === localDashboardActions.length - 1} aria-label={`Move ${action.label} down`}><ArrowDown size={16} /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {DASHBOARD_ACTIONS.filter(action => !localDashboardActions.includes(action.id)).map(action => (
+                  <button type="button" className="settings-action-row settings-action-add" key={action.id} onClick={() => toggleDashboardAction(action.id)} aria-pressed="false">
+                    <Square size={19} color="var(--text-secondary)" />
+                    <span>{action.label}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="settings-save-btn" onClick={saveDashboardActions}>Save buttons</button>
+            </div>
+
+            <div className="settings-subsection">
+              <h4>Dashboard widgets</h4>
+              <p className="subtext" style={{ marginBottom: '16px' }}>
+                Show, hide, or reorder the information cards on your dashboard.
+              </p>
+            </div>
+
+            <p className="subtext" style={{ marginBottom: '16px' }}>
+              Select a widget to show or hide it, then use the arrows to change its position.
+            </p>
+
+            {layoutSavedMsg && (
+              <div style={{
+                background: 'color-mix(in srgb, var(--accent-color) 15%, transparent)',
+                color: 'var(--accent-color)',
+                padding: '12px 16px',
+                borderRadius: '8px',
+                marginBottom: '16px',
+                fontSize: '14px',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}>
+                <CheckCircle2 size={18} /> {layoutSavedMsg}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+              {localDashboardLayout.map((widget, index) => (
+                <div
+                  key={widget.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 16px',
+                    background: 'var(--bg-tertiary)',
+                    borderRadius: '8px',
+                    opacity: widget.visible ? 1 : 0.6,
+                    border: widget.visible ? '1px solid var(--accent-blue)' : '1px solid transparent',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  <div
+                    onClick={() => toggleDashboardWidget(index)}
+                    style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer', flex: 1 }}
+                  >
+                    <div style={{
+                      width: '22px',
+                      height: '22px',
+                      borderRadius: '6px',
+                      border: '2px solid var(--accent-blue)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: widget.visible ? 'var(--accent-blue)' : 'transparent',
+                      transition: 'all 0.2s ease'
+                    }}>
+                      {widget.visible && <Check size={14} color="var(--on-accent)" strokeWidth={3} />}
+                    </div>
+                    <span style={{ fontWeight: widget.visible ? '600' : 'normal', fontSize: '15px' }}>
+                      {widget.label}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      onClick={() => moveDashboardWidget(index, -1)}
+                      disabled={index === 0}
+                      style={{
+                        background: 'var(--bg-secondary)',
+                        border: 'none',
+                        color: 'var(--text-primary)',
+                        padding: '6px 8px',
+                        borderRadius: '6px',
+                        cursor: index === 0 ? 'not-allowed' : 'pointer',
+                        opacity: index === 0 ? 0.3 : 1
+                      }}
+                      title="Move Up"
+                    >
+                      <ArrowUp size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveDashboardWidget(index, 1)}
+                      disabled={index === localDashboardLayout.length - 1}
+                      style={{
+                        background: 'var(--bg-secondary)',
+                        border: 'none',
+                        color: 'var(--text-primary)',
+                        padding: '6px 8px',
+                        borderRadius: '6px',
+                        cursor: index === localDashboardLayout.length - 1 ? 'not-allowed' : 'pointer',
+                        opacity: index === localDashboardLayout.length - 1 ? 0.3 : 1
+                      }}
+                      title="Move Down"
+                    >
+                      <ArrowDown size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleSaveDashboardLayout}
+                style={{
+                  flex: 1,
+                  background: 'var(--accent-blue)',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 18px',
+                  borderRadius: '8px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Check size={18} /> Save Layout
+              </button>
+              <button
+                type="button"
+                onClick={handleResetDashboardLayout}
+                style={{
+                  background: 'var(--bg-tertiary)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--hairline-strong)',
+                  padding: '12px 18px',
+                  borderRadius: '8px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <RotateCcw size={16} /> Reset
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* BOTTOM TAB BAR */}
+      <div className="settings-accordion-card glass-panel">
+        <div
+          className="settings-accordion-header"
+          onClick={() => toggleSection('tabs')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="settings-header-left">
+            <div className="settings-header-icon">
+              <Layers size={20} color="var(--accent-blue)" />
+            </div>
+            <div>
+              <h3 className="settings-header-title">Bottom Tab Bar</h3>
+              <p className="settings-header-desc">Configure shortcuts in bottom navigation</p>
+            </div>
+          </div>
+          <div className={`section-chevron ${openSections.tabs ? 'rotated' : ''}`}>
+            <ChevronDown size={20} />
+          </div>
+        </div>
+
+        {openSections.tabs && (
+          <div className="settings-accordion-body">
+            <p className="subtext" style={{marginBottom: '16px'}}>Select which shortcuts appear in the bottom navigation. Unselected items will move to the "More" menu.</p>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+              {ALL_TABS.map(tab => (
+                <div key={tab.id} className="setting-item" style={{justifyContent: 'space-between', background: 'var(--bg-tertiary)', padding: '12px 16px', borderRadius: '8px', cursor: 'pointer', border: tabOrder.includes(tab.id) ? '1px solid var(--accent-blue)' : '1px solid transparent'}} onClick={() => handleToggleTab(tab.id)}>
+                  <span style={{fontWeight: tabOrder.includes(tab.id) ? 'bold' : 'normal', color: tabOrder.includes(tab.id) ? 'var(--accent-blue)' : 'var(--text-primary)'}}>{tab.label}</span>
+                  <div className="checkbox-wrapper">
+                    {tabOrder.includes(tab.id) ? <CheckSquare size={20} color="var(--accent-blue)"/> : <Square size={20} color="var(--text-secondary)"/>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* OPTIONAL FEATURES */}
+      <div className="settings-accordion-card glass-panel">
+        <div
           className="settings-accordion-header"
           onClick={() => toggleSection('features')}
           role="button"
@@ -618,48 +771,9 @@ const Settings = () => {
         )}
       </div>
 
-      {/* 5. BOTTOM TAB BAR */}
+      {/* CATEGORIES */}
       <div className="settings-accordion-card glass-panel">
-        <div 
-          className="settings-accordion-header"
-          onClick={() => toggleSection('tabs')}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="settings-header-left">
-            <div className="settings-header-icon">
-              <Layers size={20} color="var(--accent-blue)" />
-            </div>
-            <div>
-              <h3 className="settings-header-title">Bottom Tab Bar</h3>
-              <p className="settings-header-desc">Configure shortcuts in bottom navigation</p>
-            </div>
-          </div>
-          <div className={`section-chevron ${openSections.tabs ? 'rotated' : ''}`}>
-            <ChevronDown size={20} />
-          </div>
-        </div>
-
-        {openSections.tabs && (
-          <div className="settings-accordion-body">
-            <p className="subtext" style={{marginBottom: '16px'}}>Select which shortcuts appear in the bottom navigation. Unselected items will move to the "More" menu.</p>
-            <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
-              {ALL_TABS.map(tab => (
-                <div key={tab.id} className="setting-item" style={{justifyContent: 'space-between', background: 'var(--bg-tertiary)', padding: '12px 16px', borderRadius: '8px', cursor: 'pointer', border: tabOrder.includes(tab.id) ? '1px solid var(--accent-blue)' : '1px solid transparent'}} onClick={() => handleToggleTab(tab.id)}>
-                  <span style={{fontWeight: tabOrder.includes(tab.id) ? 'bold' : 'normal', color: tabOrder.includes(tab.id) ? 'var(--accent-blue)' : 'var(--text-primary)'}}>{tab.label}</span>
-                  <div className="checkbox-wrapper">
-                    {tabOrder.includes(tab.id) ? <CheckSquare size={20} color="var(--accent-blue)"/> : <Square size={20} color="var(--text-secondary)"/>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 6. CATEGORIES CONFIGURATION */}
-      <div className="settings-accordion-card glass-panel">
-        <div 
+        <div
           className="settings-accordion-header"
           onClick={() => toggleSection('categories')}
           role="button"
@@ -682,16 +796,16 @@ const Settings = () => {
         {openSections.categories && (
           <div className="settings-accordion-body">
             <p className="subtext" style={{marginBottom: '16px'}}>Manage your custom categories, reorder them, and select which expenses to exclude from the daily average.</p>
-            
+
             <div className="add-category">
               <select value={newCat.type} onChange={e => setNewCat({...newCat, type: e.target.value})}>
                 <option value="expense">Expense</option>
                 <option value="income">Income</option>
               </select>
-              <input 
-                type="text" 
-                placeholder="New Category..." 
-                value={newCat.name} 
+              <input
+                type="text"
+                placeholder="New Category..."
+                value={newCat.name}
                 onChange={e => setNewCat({...newCat, name: e.target.value})}
               />
               <button type="button" onClick={addCategory}><Plus size={20}/></button>
@@ -703,11 +817,11 @@ const Settings = () => {
                 <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
                   {categories[type].map((cat, idx) => (
                     <div key={`${type}-${cat}`} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', background: 'var(--bg-tertiary)', padding: '8px 12px', borderRadius: '8px', border: (type === 'expense' && excludedFromAvg?.includes(cat)) ? '1px solid var(--accent-red)' : '1px solid transparent'}}>
-                      
+
                       {editingCat.oldName === cat && editingCat.type === type ? (
                         <div style={{display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '200px'}}>
-                          <input 
-                            type="text" 
+                          <input
+                            type="text"
                             value={editingCat.newName}
                             onChange={e => setEditingCat({...editingCat, newName: e.target.value})}
                             style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border-light)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', width: '100%'}}
@@ -719,9 +833,9 @@ const Settings = () => {
                       ) : (
                         <div style={{display: 'flex', alignItems: 'center', gap: '12px', flex: 1}}>
                           <span style={{fontWeight: 'bold', minWidth: '100px'}}>{cat}</span>
-                          
+
                           {type === 'expense' && (
-                            <div 
+                            <div
                               onClick={() => {
                                 const newExcluded = excludedFromAvg?.includes(cat) ? excludedFromAvg.filter(c => c !== cat) : [...(excludedFromAvg || []), cat];
                                 updateSettings('preferences', { excludedFromAvg: newExcluded });
@@ -769,13 +883,13 @@ const Settings = () => {
             />
             <div style={{width: '100%', display: 'flex', alignItems: 'center', gap: '12px'}}>
               <span style={{fontSize: '12px', color: 'var(--text-secondary)'}}>Zoom</span>
-              <input 
-                type="range" 
-                min="1" 
-                max="3" 
-                step="0.01" 
-                value={avatarScale} 
-                onChange={(e) => setAvatarScale(parseFloat(e.target.value))} 
+              <input
+                type="range"
+                min="1"
+                max="3"
+                step="0.01"
+                value={avatarScale}
+                onChange={(e) => setAvatarScale(parseFloat(e.target.value))}
                 style={{flex: 1}}
               />
             </div>

@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { CreditCard, Lock, Copy, Check, RefreshCw, Power, Zap, ShieldCheck, ChevronDown, Smartphone, AlertTriangle, Send } from 'lucide-react';
+import { CreditCard, Lock, Copy, Check, RefreshCw, Power, Zap, ShieldCheck, Smartphone, AlertTriangle, Send } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { useAuth } from '../context/AuthContext';
-import { walletInboxUrl, FIRESTORE_RULES_SNIPPET } from '../lib/walletSync';
+import { walletInboxUrl } from '../lib/walletSync';
 import './WalletSync.css';
 
 const authErrorText = (e) => {
@@ -36,7 +36,7 @@ const PasswordGate = ({ email, buttonLabel, onVerified, busy: outerBusy }) => {
     } catch (err) {
       console.error(err);
       setError(err?.code === 'permission-denied'
-        ? 'Firebase blocked this. Add the Wallet sync rules (One-time Firebase setup, below) and try again.'
+        ? 'Firebase blocked this request. Check your Firebase rules and try again.'
         : 'Something went wrong creating your link. Try again.');
     } finally {
       setBusy(false);
@@ -51,7 +51,7 @@ const PasswordGate = ({ email, buttonLabel, onVerified, busy: outerBusy }) => {
         id="ws-password"
         type="password"
         autoComplete="current-password"
-        placeholder="Your FinVault password"
+        placeholder="Your Vault password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         className="ws-input"
@@ -76,7 +76,6 @@ const WalletSync = () => {
   const [copied, setCopied] = useState(null);
   const [cardDrafts, setCardDrafts] = useState({});
   const [savedCard, setSavedCard] = useState(null);
-  const [showRules, setShowRules] = useState(false);
   const [testState, setTestState] = useState(null);
 
   const link = walletCode ? walletInboxUrl(walletCode) : '';
@@ -140,7 +139,7 @@ const WalletSync = () => {
     <div className="ws-page">
       <header className="ws-hero-banner">
         <div className="ws-hero-card" aria-hidden="true">
-          <span className="ws-hero-card-name">FinVault</span>
+          <span className="ws-hero-card-name">Vault</span>
           <span className="ws-hero-chip" />
           <span className="ws-hero-card-foot"><span>Apple Pay</span><CreditCard size={18} /></span>
         </div>
@@ -155,7 +154,7 @@ const WalletSync = () => {
           </span>
         </div>
         <p className="ws-intro">
-          Tap your card or phone to pay, and your iPhone sends the merchant and amount straight into FinVault. No server is involved: the app stays on GitHub Pages, and taps go to your own Firebase database.
+          Tap your card or phone to pay, and your iPhone sends the merchant and amount straight into Vault. No server is involved: the app stays on GitHub Pages, and taps go to your own Firebase database.
         </p>
       </header>
 
@@ -199,7 +198,7 @@ const WalletSync = () => {
               <Send size={15} /> {testState === 'sending' ? 'Sending…' : 'Send a test tap'}
             </button>
             {testState === 'ok' && <div className="ws-note ws-note-ok">Test sent. "Test · Café Lisboa" (3.20) should appear in your main account in a moment. You can delete it from History.</div>}
-            {testState === 'denied' && <div className="ws-note ws-note-bad">Firebase refused the test. Add the Wallet sync rules below once, then try again.</div>}
+            {testState === 'denied' && <div className="ws-note ws-note-bad">Firebase refused the test. Check your Firebase rules and try again.</div>}
             {testState === 'failed' && <div className="ws-note ws-note-bad">The test didn't go through. Check your connection and try again.</div>}
           </>
         )}
@@ -279,7 +278,7 @@ const WalletSync = () => {
         <h3 className="ws-section-title"><Smartphone size={18} /> Set up on your iPhone</h3>
         <ol className="ws-steps">
           <li>
-            <strong>Add FinVault to your Home Screen.</strong> Open it in Safari, tap Share, then <em>Add to Home Screen</em>.
+            <strong>Add Vault to your Home Screen.</strong> Open it in Safari, tap Share, then <em>Add to Home Screen</em>.
           </li>
           <li>
             <strong>Create the automation.</strong> Open <em>Shortcuts</em> → <em>Automation</em> → <em>+</em> → <em>Transaction</em>. Pick your cards, choose <em>Run Immediately</em>, then <em>New Blank Automation</em>.
@@ -295,29 +294,11 @@ const WalletSync = () => {
 └ card     → stringValue: Card or Pass`}</pre>
           </li>
           <li>
-            <strong>Done.</strong> Pay with Apple Pay. The tap appears in FinVault within seconds, with the category you used last time for that shop.
+            <strong>Done.</strong> Pay with Apple Pay. The tap appears in Vault within seconds, with the category you used last time for that shop.
           </li>
         </ol>
       </section>
 
-      {/* One-time Firebase rules */}
-      <section className="ws-section">
-        <button className="ws-collapse" onClick={() => setShowRules(s => !s)} aria-expanded={showRules}>
-          <span><ShieldCheck size={18} /> One-time Firebase setup (owner only)</span>
-          <ChevronDown size={18} className={showRules ? 'rot' : ''} />
-        </button>
-        {showRules && (
-          <div className="ws-card ws-rules">
-            <p className="ws-muted">
-              In the Firebase console, open <em>Firestore Database</em> → <em>Rules</em>. Paste this block inside <code>match /databases/{'{database}'}/documents {'{ … }'}</code>, next to your other rules, then tap <em>Publish</em>. It lets your Shortcut add taps only with your private code, and only you can read them.
-            </p>
-            <pre className="ws-code ws-code-rules">{FIRESTORE_RULES_SNIPPET}</pre>
-            <button className="ws-btn ws-btn-primary" onClick={() => copy(FIRESTORE_RULES_SNIPPET, 'rules')}>
-              {copied === 'rules' ? <Check size={16} /> : <Copy size={16} />} {copied === 'rules' ? 'Copied' : 'Copy rules'}
-            </button>
-          </div>
-        )}
-      </section>
     </div>
   );
 };

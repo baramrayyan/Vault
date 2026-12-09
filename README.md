@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./public/logo.png" alt="FinVault logo" width="88" />
+<img src="./public/logo.png" alt="Vault logo" width="88" />
 
-# FinVault
+# Vault
 
 **A personal finance & money‑tracking PWA — built by vibe coding with AI.**
 
-[![Live App](https://img.shields.io/badge/demo-live-4caf50)](https://baramrayyan.github.io/FinVault)
+[![Live App](https://img.shields.io/badge/demo-live-4caf50)](https://baramrayyan.github.io/Vault)
 ![Status](https://img.shields.io/badge/status-personal%20project-blue)
 ![Vibe Coded](https://img.shields.io/badge/built%20with-AI%20%2F%20vibe%20coding-ff69b4)
 
@@ -16,7 +16,7 @@
 
 ## About
 
-FinVault is a mobile‑first, installable web app (PWA) for tracking personal income, expenses, savings goals, debts, and side accounts — with real‑time sync via Firebase.
+Vault is a mobile‑first, installable web app (PWA) for tracking personal income, expenses, savings goals, debts, and side accounts — with real‑time sync via Firebase.
 
 > **Heads up:** this project was largely **"vibe coded"** — built by iterating with an AI coding assistant rather than a fully hand‑designed architecture. It works and is genuinely useful day‑to‑day, but it hasn't gone through a formal code review, test suite, or security audit. Treat it as a personal/portfolio project rather than production‑grade software.
 
@@ -50,8 +50,8 @@ FinVault is a mobile‑first, installable web app (PWA) for tracking personal in
 
 ```bash
 # 1. Clone
-git clone https://github.com/baramrayyan/FinVault.git
-cd FinVault
+git clone https://github.com/baramrayyan/Vault.git
+cd Vault
 
 # 2. Install dependencies
 npm install

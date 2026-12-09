@@ -58,19 +58,3 @@ export const localDateTime = (d = new Date()) => {
   const pad = (n) => n.toString().padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 };
-
-export const FIRESTORE_RULES_SNIPPET = `    // FinVault Wallet sync (iOS Shortcut -> Firestore)
-    match /walletInbox/{code} {
-      allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
-      allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && code.size() >= 24;
-      match /items/{itemId} {
-        allow create: if exists(/databases/$(database)/documents/walletInbox/$(code))
-          && request.resource.data.keys().hasOnly(['merchant', 'amount', 'card', 'type', 'category'])
-          && request.resource.data.merchant is string && request.resource.data.merchant.size() < 200
-          && request.resource.data.amount is string && request.resource.data.amount.size() < 40;
-        allow read, delete: if request.auth != null
-          && get(/databases/$(database)/documents/walletInbox/$(code)).data.uid == request.auth.uid;
-      }
-    }`;

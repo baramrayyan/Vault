@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -27,7 +27,7 @@ const ProtectedRoute = ({ children }) => {
   if (!currentUser.emailVerified && currentUser.email !== 'demo@finvault.com') {
     return (
       <div className="fv-boot">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vault logo" />
         <h2>Verify your email</h2>
         <p>We sent a verification link to <strong>{currentUser.email}</strong>. Open it to continue.</p>
         <button onClick={logout} className="fv-ghost-btn">
@@ -49,12 +49,16 @@ function AppContent() {
   const location = useLocation();
   const isAddPage = location.pathname === '/add' || location.pathname.startsWith('/add/');
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
   if (loading) {
     return (
       <div className="fv-boot">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" />
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Vault logo" />
         <div className="fv-spinner" />
-        <p>Loading FinVault…</p>
+        <p>Loading Vault…</p>
       </div>
     );
   }

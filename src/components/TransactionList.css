@@ -481,12 +481,15 @@
 .day-group-header { padding: 0 4px; margin-bottom: 8px; }
 .day-date-label { font-size: 15px; font-weight: 700; color: var(--text-primary); }
 .day-totals { font-variant-numeric: tabular-nums; }
-.day-transactions-list, .transactions {
-  background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; padding: 4px 16px; gap: 0;
+.transactions {
+  background: transparent; border: 0; border-radius: 0; padding: 0; gap: 0;
 }
-.transaction-card { background: transparent; border: none; border-bottom: 1px solid var(--hairline); border-radius: 0; padding: 12px 0; margin: 0; }
-.transaction-card:last-child { border-bottom: none; }
-.transaction-card:hover { transform: none; background: transparent; }
+.day-transactions-list { gap: 10px; }
+.transaction-card {
+  background: var(--bg-secondary); border: 1px solid var(--hairline);
+  border-radius: 18px; padding: 14px; margin: 0;
+}
+.transaction-card:hover { transform: none; border-color: var(--hairline-strong); }
 .t-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-primary); }
 .t-icon.income { background: color-mix(in srgb, var(--accent-color) 16%, transparent); color: var(--accent-color); }
 .t-icon.expense { background: color-mix(in srgb, var(--accent-red) 14%, transparent); color: var(--accent-red); }
@@ -495,3 +498,21 @@
 .t-amount { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .icon-btn { border-radius: 50%; background: var(--bg-tertiary); border: none; }
 .empty-history-state { background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; color: var(--text-secondary); text-align: center; }
+
+@media (max-width: 520px) {
+  .transactions { padding: 0; }
+  .day-transactions-list { gap: 8px; }
+  .transaction-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 13px;
+  }
+  .transaction-info { grid-column: 1 / -1; width: 100%; overflow: visible; }
+  .t-details h4 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .t-category { white-space: normal; }
+  .transaction-actions { display: contents; }
+  .t-amount { grid-column: 1; grid-row: 2; align-self: center; justify-self: start; font-size: 15px; }
+  .action-buttons { grid-column: 2; grid-row: 2; justify-self: end; gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; padding: 8px; }
+}
