@@ -14,12 +14,12 @@
 }
 
 .toggle-btn.active.owe {
-  background: rgba(255, 69, 58, 0.2);
+  background: color-mix(in srgb, var(--accent-red) 20%, transparent);
   color: var(--accent-red);
 }
 
 .toggle-btn.active.owed {
-  background: rgba(10, 132, 255, 0.2);
+  background: color-mix(in srgb, var(--accent-blue) 20%, transparent);
   color: var(--accent-blue);
 }
 
@@ -42,7 +42,7 @@
 
 .date-shortcuts button:active {
   background: var(--accent-blue);
-  color: white;
+  color: var(--on-accent);
 }
 
 .debts-list {
@@ -76,8 +76,8 @@
   flex-shrink: 0;
 }
 
-.debt-icon.owe { background: rgba(255, 69, 58, 0.2); color: var(--accent-red); }
-.debt-icon.owed { background: rgba(10, 132, 255, 0.2); color: var(--accent-blue); }
+.debt-icon.owe { background: color-mix(in srgb, var(--accent-red) 20%, transparent); color: var(--accent-red); }
+.debt-icon.owed { background: color-mix(in srgb, var(--accent-blue) 20%, transparent); color: var(--accent-blue); }
 
 .debt-info h4 {
   font-size: 16px;
@@ -127,7 +127,7 @@
 .settle-btn {
   background: transparent;
   border: none;
-  color: #32D74B;
+  color: var(--accent-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -148,3 +148,25 @@
   background: rgba(128,128,128,0.2) !important;
   color: var(--text-secondary) !important;
 }
+
+/* Revolut layer */
+.debt-manager-container { display: flex; flex-direction: column; gap: 14px; }
+.debt-form-container { border-radius: 20px; margin-bottom: 0; }
+.type-toggle { display: flex; gap: 2px; padding: 3px; background: var(--bg-tertiary); border-radius: 12px; }
+.toggle-btn {
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; padding: 10px 8px; border: none; border-radius: 10px;
+  background: transparent; color: var(--text-secondary); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.toggle-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.toggle-btn.active.owe, .toggle-btn.active.owed { background: var(--bg-secondary); color: var(--text-primary); }
+.toggle-btn.active.owe svg { color: var(--accent-red); }
+.toggle-btn.active.owed svg { color: var(--accent-color); }
+.date-shortcuts button { border-radius: 999px; border: none; background: var(--bg-tertiary); color: var(--text-primary); font-weight: 600; }
+.debts-list { background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; padding: 4px 16px; gap: 0; }
+.debts-list:empty { display: none; }
+.debt-card { background: transparent; border: none; border-bottom: 1px solid var(--hairline); border-radius: 0; padding: 14px 0; margin: 0; }
+.debt-card:last-child { border-bottom: none; }
+.debt-amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.settle-btn { border-radius: 999px; }
+.del-btn { border-radius: 50%; }

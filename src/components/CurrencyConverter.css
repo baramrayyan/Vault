@@ -18,7 +18,6 @@
   padding: 0;
   background: transparent;
   border: none;
-  box-shadow: none;
 }
 
 .input-group {
@@ -31,16 +30,16 @@
 .input-group label {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary, rgba(235, 235, 245, 0.6));
+  color: var(--text-secondary, var(--text-secondary));
 }
 
 .input-group select {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--bg-tertiary, #2C2C2E);
+  background: var(--bg-tertiary, var(--bg-tertiary));
   color: var(--text-primary, #FFFFFF);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
   outline: none;
   font-size: 15px;
   font-weight: 600;
@@ -56,12 +55,12 @@
 }
 
 .input-group select:focus {
-  border-color: var(--accent-blue, #0A84FF);
+  border-color: var(--accent-blue, var(--accent-blue));
 }
 
 .input-group select option {
-  background: #1C1C1E;
-  color: #FFFFFF;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 body.light-theme .input-group select {
@@ -72,16 +71,16 @@ body.light-theme .input-group select {
 
 body.light-theme .input-group select option {
   background: #FFFFFF;
-  color: #000000;
+  color: var(--on-accent);
 }
 
 .input-group input[type="number"] {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--bg-tertiary, #2C2C2E);
+  background: var(--bg-tertiary, var(--bg-tertiary));
   color: var(--text-primary, #FFFFFF);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
   outline: none;
   font-size: 16px;
   font-weight: 600;
@@ -90,7 +89,7 @@ body.light-theme .input-group select option {
 }
 
 .input-group input[type="number"]:focus {
-  border-color: var(--accent-blue, #0A84FF);
+  border-color: var(--accent-blue, var(--accent-blue));
 }
 
 .currency-selectors {
@@ -105,8 +104,8 @@ body.light-theme .input-group select option {
 }
 
 .swap-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
   color: var(--text-primary, #FFFFFF);
   width: 42px;
   height: 42px;
@@ -121,7 +120,7 @@ body.light-theme .input-group select option {
 }
 
 .swap-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--text-primary) 18%, transparent);
   transform: scale(1.06);
 }
 
@@ -130,8 +129,8 @@ body.light-theme .input-group select option {
 }
 
 .result-container {
-  background: rgba(10, 132, 255, 0.08);
-  border: 1px solid rgba(10, 132, 255, 0.2);
+  background: color-mix(in srgb, var(--accent-blue) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 20%, transparent);
   border-radius: 14px;
   padding: 16px;
   text-align: center;
@@ -141,7 +140,7 @@ body.light-theme .input-group select option {
 .converted-value {
   font-size: 30px;
   font-weight: 700;
-  color: var(--accent-blue, #0A84FF);
+  color: var(--accent-blue, var(--accent-blue));
   margin-bottom: 4px;
   letter-spacing: -0.5px;
 }
@@ -164,8 +163,8 @@ body.light-theme .input-group select option {
 
 .apply-btn {
   margin-top: 4px;
-  background: var(--accent-blue, #0A84FF) !important;
-  color: #FFFFFF !important;
+  background: var(--accent-blue, var(--accent-blue)) !important;
+  color: var(--on-accent) !important;
   border-radius: 12px;
   height: 48px;
   font-size: 15px;
@@ -177,3 +176,12 @@ body.light-theme .input-group select option {
   cursor: not-allowed !important;
   transform: none !important;
 }
+
+/* Revolut layer */
+.converter-card { border-radius: 20px; }
+.converter-card .section-title { font-size: 24px; font-weight: 800; }
+.swap-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-tertiary); color: var(--accent-blue); border: 3px solid var(--bg-secondary); }
+.result-container { background: var(--bg-tertiary); border: none; border-radius: 16px; }
+.converted-value { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.currency-label { color: var(--text-secondary); }
+.apply-btn { border-radius: 999px; }

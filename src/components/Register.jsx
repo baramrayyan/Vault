@@ -30,12 +30,12 @@ const Register = () => {
 
   return (
     <div className="auth-container">
-      <div className="auth-card glass-panel">
+      <div className="auth-card">
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="auth-logo" />
         <h2>Create Account</h2>
         <p>Start mastering your finances today.</p>
 
-        {error && <div style={{background: 'rgba(255, 69, 58, 0.1)', color: '#FF453A', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px'}}>{error}</div>}
+        {error && <div className="auth-error" style={{background: 'color-mix(in srgb, var(--accent-red) 10%, transparent)', color: 'var(--accent-red)', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px'}}>{error}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div>
@@ -56,11 +56,6 @@ const Register = () => {
               onChange={(e) => setEmail(e.target.value)} 
               required 
               placeholder="you@example.com"
-              style={{
-                width: '100%', padding: '14px 16px', borderRadius: 'var(--border-radius-sm)',
-                background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
-              }}
             />
           </div>
           <div>
@@ -71,11 +66,6 @@ const Register = () => {
               onChange={(e) => setPassword(e.target.value)} 
               required 
               placeholder="Min. 6 characters"
-              style={{
-                width: '100%', padding: '14px 16px', borderRadius: 'var(--border-radius-sm)',
-                background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
-              }}
             />
           </div>
           <button type="submit" disabled={loading} className="auth-btn">

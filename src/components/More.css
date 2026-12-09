@@ -45,3 +45,11 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+/* Revolut layer */
+.more-container .section-title { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 14px; }
+.more-menu { display: flex; flex-direction: column; gap: 0; background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; overflow: hidden; }
+.more-menu-item { background: transparent; border: none; border-bottom: 1px solid var(--hairline); border-radius: 0; padding: 14px 16px; margin: 0; }
+.more-menu-item:last-child { border-bottom: none; }
+.more-menu-item:hover { transform: none; background: var(--bg-tertiary); }
+.more-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-tertiary); color: var(--accent-blue); }

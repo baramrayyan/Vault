@@ -63,26 +63,26 @@
 }
 
 .history-action-btn.active {
-  background: rgba(10, 132, 255, 0.12);
+  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
   color: var(--accent-blue);
-  border-color: rgba(10, 132, 255, 0.3);
+  border-color: color-mix(in srgb, var(--accent-blue) 30%, transparent);
 }
 
 .history-action-btn.share-btn {
-  background: rgba(10, 132, 255, 0.12);
+  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
   color: var(--accent-blue);
-  border-color: rgba(10, 132, 255, 0.3);
+  border-color: color-mix(in srgb, var(--accent-blue) 30%, transparent);
 }
 
 .history-action-btn.share-btn:hover {
   background: var(--accent-blue);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .history-action-btn.delete-btn {
-  background: rgba(255, 69, 58, 0.12);
+  background: color-mix(in srgb, var(--accent-red) 12%, transparent);
   color: var(--accent-red);
-  border-color: rgba(255, 69, 58, 0.3);
+  border-color: color-mix(in srgb, var(--accent-red) 30%, transparent);
 }
 
 .history-action-btn.delete-btn:hover {
@@ -130,7 +130,6 @@
 .filter-segment-btn.active {
   background: var(--bg-secondary);
   color: var(--text-primary);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .filter-segment-btn.expense.active {
@@ -269,7 +268,7 @@
 
 .transaction-card.selected {
   border-color: var(--accent-blue);
-  background: rgba(10, 132, 255, 0.08);
+  background: color-mix(in srgb, var(--accent-blue) 8%, transparent);
 }
 
 .transaction-info {
@@ -297,8 +296,8 @@
   flex-shrink: 0;
 }
 
-.t-icon.income { background: rgba(50, 215, 75, 0.15); color: var(--accent-color); }
-.t-icon.expense { background: rgba(255, 69, 58, 0.15); color: var(--accent-red); }
+.t-icon.income { background: color-mix(in srgb, var(--accent-color) 15%, transparent); color: var(--accent-color); }
+.t-icon.expense { background: color-mix(in srgb, var(--accent-red) 15%, transparent); color: var(--accent-red); }
 
 .t-details {
   display: flex;
@@ -393,7 +392,7 @@
 
 .reset-filters-btn {
   background: var(--accent-blue);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   padding: 8px 16px;
   border-radius: 8px;
@@ -467,3 +466,32 @@
     width: 100%;
   }
 }
+
+/* Revolut layer */
+.transaction-list-container { display: flex; flex-direction: column; gap: 14px; }
+.history-header .section-title { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.history-count-badge { background: var(--bg-tertiary); color: var(--text-secondary); border: none; border-radius: 999px; font-weight: 600; }
+.history-action-btn { border-radius: 999px; border: none; background: var(--bg-tertiary); color: var(--text-primary); font-weight: 600; }
+.history-filter-card { background: transparent; border: none; padding: 0; }
+.filter-segmented-group { background: var(--bg-tertiary); border: none; border-radius: 999px; padding: 3px; }
+.filter-segment-btn { border-radius: 999px; font-weight: 600; }
+.filter-segment-btn.active { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.filter-category-wrapper, .history-category-select { border-radius: 999px; background: var(--bg-tertiary); border: none; }
+.clear-filter-btn, .reset-filters-btn { border-radius: 999px; }
+.day-group-header { padding: 0 4px; margin-bottom: 8px; }
+.day-date-label { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.day-totals { font-variant-numeric: tabular-nums; }
+.day-transactions-list, .transactions {
+  background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; padding: 4px 16px; gap: 0;
+}
+.transaction-card { background: transparent; border: none; border-bottom: 1px solid var(--hairline); border-radius: 0; padding: 12px 0; margin: 0; }
+.transaction-card:last-child { border-bottom: none; }
+.transaction-card:hover { transform: none; background: transparent; }
+.t-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-primary); }
+.t-icon.income { background: color-mix(in srgb, var(--accent-color) 16%, transparent); color: var(--accent-color); }
+.t-icon.expense { background: color-mix(in srgb, var(--accent-red) 14%, transparent); color: var(--accent-red); }
+.t-details h4 { font-size: 16px; font-weight: 600; }
+.t-category { font-size: 13px; color: var(--text-secondary); }
+.t-amount { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.icon-btn { border-radius: 50%; background: var(--bg-tertiary); border: none; }
+.empty-history-state { background: var(--bg-secondary); border: 1px solid var(--hairline); border-radius: 20px; color: var(--text-secondary); text-align: center; }

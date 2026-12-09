@@ -18,6 +18,7 @@ import PWAInstallPrompt from './components/PWAInstallPrompt';
 import Landing from './components/Landing';
 import Login from './components/Login';
 import Register from './components/Register';
+import WalletSync from './components/WalletSync';
 
 const ProtectedRoute = ({ children }) => {
   const { currentUser, logout } = useAuth();
@@ -25,11 +26,11 @@ const ProtectedRoute = ({ children }) => {
   
   if (!currentUser.emailVerified && currentUser.email !== 'demo@finvault.com') {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column', gap: '16px', padding: '24px', textAlign: 'center' }}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" style={{ width: '80px', height: '80px', borderRadius: '16px' }} />
-        <h2>Verify Your Email</h2>
-        <p style={{ color: 'var(--text-secondary)' }}>We've sent a verification link to <strong>{currentUser.email}</strong>. Please check your inbox and click the link to continue.</p>
-        <button onClick={logout} style={{background: 'transparent', border: '1px solid var(--text-secondary)', color: 'var(--text-primary)', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', marginTop: '16px'}}>
+      <div className="fv-boot">
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" />
+        <h2>Verify your email</h2>
+        <p>We sent a verification link to <strong>{currentUser.email}</strong>. Open it to continue.</p>
+        <button onClick={logout} className="fv-ghost-btn">
           Sign out
         </button>
       </div>
@@ -50,9 +51,10 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column', gap: '16px' }}>
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" style={{ width: '80px', height: '80px', borderRadius: '16px', animation: 'pulse 1.5s infinite' }} />
-        <p style={{ color: 'var(--text-secondary)' }}>Loading your vault...</p>
+      <div className="fv-boot">
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" />
+        <div className="fv-spinner" />
+        <p>Loading FinVault…</p>
       </div>
     );
   }
@@ -73,6 +75,7 @@ function AppContent() {
           <Route path="/more" element={<More />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/convert" element={<CurrencyConverter />} />
+          <Route path="/wallet" element={<WalletSync />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>

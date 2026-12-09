@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import { collection, getDocs, addDoc, doc, setDoc, deleteDoc, onSnapshot, query, where } from 'firebase/firestore';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
+import { collection, getDocs, addDoc, doc, setDoc, deleteDoc, onSnapshot, query, where, runTransaction, serverTimestamp, deleteField } from 'firebase/firestore';
+import { generateWalletCode, parseWalletAmount, matchCardToAccount, localDateTime } from '../lib/walletSync';
 import { useAuth } from './AuthContext';
 import { db } from '../firebase';
 
@@ -46,6 +47,9 @@ export const FinanceProvider = ({ children }) => {
     { id: 'breakdown', visible: true, label: 'Expense Breakdown' },
     { id: 'debts', visible: true, label: 'Urgent Debts' }
   ]);
+  const [walletCode, setWalletCode] = useState(null);
+  const [walletLog, setWalletLog] = useState([]); // most recent auto-logged taps (this session)
+  const [walletError, setWalletError] = useState(null);
   const [features, setFeatures] = useState({
     savings: true,
     debts: true,
@@ -131,6 +135,7 @@ export const FinanceProvider = ({ children }) => {
               if (d.data().dashboardLayout) setDashboardLayout(d.data().dashboardLayout);
               if (d.data().avatar !== undefined) setAvatar(d.data().avatar);
               if (d.data().excludedFromAvg) setExcludedFromAvg(d.data().excludedFromAvg);
+              setWalletCode(d.data().walletCode || null);
               if (d.data().sideAccountsOrder) {
                 setSideAccountsOrder(d.data().sideAccountsOrder);
                 try {
@@ -446,6 +451,87 @@ export const FinanceProvider = ({ children }) => {
     } catch (e) { console.error(e); }
   };
 
+
+  // ---------- Wallet sync (Apple Pay taps from the iOS Shortcut) ----------
+  const latestRef = useRef({ transactions: [], sideAccountTxs: [], sideAccounts: [], categories: DEFAULT_CATEGORIES });
+  latestRef.current = { transactions, sideAccountTxs, sideAccounts, categories };
+
+  useEffect(() => {
+    if (!currentUser || !walletCode) return;
+    const itemsCol = collection(db, 'walletInbox', walletCode, 'items');
+    const inFlight = new Set();
+    const unsub = onSnapshot(itemsCol, (snap) => {
+      setWalletError(null);
+      snap.docs.forEach(async (itemDoc) => {
+        if (inFlight.has(itemDoc.id)) return;
+        inFlight.add(itemDoc.id);
+        const data = itemDoc.data();
+        const { transactions: txs, sideAccountTxs: stxs, sideAccounts: accts, categories: cats } = latestRef.current;
+        const amount = parseWalletAmount(data.amount);
+        const merchant = (data.merchant || 'Card payment').toString().trim().slice(0, 120) || 'Card payment';
+        const isIncome = (data.type || '').toString().toLowerCase().startsWith('inc');
+        const type = isIncome ? 'income' : 'expense';
+        const account = matchCardToAccount(data.card, accts);
+        const pool = account ? stxs.filter(t => t.accountId === account.id) : txs;
+        const prev = pool.find(t => (t.reason || '').toLowerCase() === merchant.toLowerCase() && t.type === type);
+        const fallback = (cats?.[type] || []).includes('Other') ? 'Other' : (cats?.[type]?.[0] || 'General');
+        const category = (data.category && data.category.toString().trim()) || prev?.category || fallback;
+        try {
+          await runTransaction(db, async (t) => {
+            const fresh = await t.get(itemDoc.ref);
+            if (!fresh.exists()) return;
+            t.delete(itemDoc.ref);
+            if (!Number.isFinite(amount) || amount <= 0) return; // unreadable amount: drop it
+            const base = {
+              type, amount, category, reason: merchant, date: localDateTime(),
+              uid: currentUser.uid, source: 'wallet', card: (data.card || '').toString().slice(0, 80)
+            };
+            if (account) {
+              t.set(doc(collection(db, 'sideAccount_transactions')), { ...base, accountId: account.id });
+            } else {
+              t.set(doc(collection(db, 'transactions')), { ...base, dateAdded: Date.now() });
+            }
+          });
+          if (Number.isFinite(amount) && amount > 0) {
+            setWalletLog(prevLog => [{ id: itemDoc.id, merchant, amount, type, accountName: account?.name || 'Main account', at: Date.now() }, ...prevLog].slice(0, 10));
+          }
+        } catch (e) {
+          console.error('Wallet sync failed for item', itemDoc.id, e);
+        } finally {
+          inFlight.delete(itemDoc.id);
+        }
+      });
+    }, (err) => {
+      console.error('Wallet inbox listener error:', err);
+      setWalletError(err.code === 'permission-denied'
+        ? 'Firebase blocked Wallet sync. Add the Wallet sync rules in your Firebase console (see below).'
+        : 'Wallet sync is offline right now.');
+    });
+    return () => unsub();
+  }, [currentUser, walletCode]);
+
+  // Creates (or replaces) the private wallet code. Caller must re-verify the password first.
+  const createWalletCode = async () => {
+    const code = generateWalletCode();
+    await setDoc(doc(db, 'walletInbox', code), { uid: currentUser.uid, createdAt: serverTimestamp() });
+    const old = walletCode;
+    await setDoc(doc(db, `users/${currentUser.uid}/settings`, 'preferences'), { walletCode: code }, { merge: true });
+    setWalletCode(code);
+    if (old) {
+      try { await deleteDoc(doc(db, 'walletInbox', old)); } catch (e) { console.warn('Could not remove old wallet code', e); }
+    }
+    return code;
+  };
+
+  const disableWalletSync = async () => {
+    const old = walletCode;
+    await setDoc(doc(db, `users/${currentUser.uid}/settings`, 'preferences'), { walletCode: deleteField() }, { merge: true });
+    setWalletCode(null);
+    if (old) {
+      try { await deleteDoc(doc(db, 'walletInbox', old)); } catch (e) { console.warn('Could not remove wallet code', e); }
+    }
+  };
+
   // Calculations
   const monthlyTransactions = transactions.filter(t =>
     selectedMonth === 'all' || t.date.startsWith(selectedMonth)
@@ -520,7 +606,8 @@ export const FinanceProvider = ({ children }) => {
     <FinanceContext.Provider value={{
       transactions, monthlyTransactions, debts, sideAccounts: orderedSideAccounts, sideAccountsOrder, reorderSideAccounts, sideAccountTxs, loading, savingsGoal, income, expense, remaining, savingsAdded,
       theme, currency, categories, selectedMonth, setSelectedMonth, tabOrder, features, dashboardLayout, avatar, excludedFromAvg,
-      addTransaction, removeTransaction, updateTransaction, clearTransactions, clearSavingsHistory, completeSavingsGoal, addDebt, removeDebt, settleDebt, clearDebtHistory, addSideAccountTx, removeSideAccountTx, updateSideAccountTx, clearSideAccountTxs, addSideAccount, removeSideAccount, updateSideAccount, updateSettings, formatCurrency, getCurrencySymbol, formatDateToRelative, confirmAction
+      addTransaction, removeTransaction, updateTransaction, clearTransactions, clearSavingsHistory, completeSavingsGoal, addDebt, removeDebt, settleDebt, clearDebtHistory, addSideAccountTx, removeSideAccountTx, updateSideAccountTx, clearSideAccountTxs, addSideAccount, removeSideAccount, updateSideAccount, updateSettings, formatCurrency, getCurrencySymbol, formatDateToRelative, confirmAction,
+      walletCode, walletLog, walletError, createWalletCode, disableWalletSync
     }}>
       {children}
       {confirmConfig && (

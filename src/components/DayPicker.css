@@ -28,7 +28,6 @@
   padding: 12px;
   background: var(--bg-tertiary);
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
   z-index: 1000;
   border: 1px solid rgba(128, 128, 128, 0.2);
   animation: dropIn 0.2s ease-out;
@@ -74,6 +73,6 @@
 
 .day-cell.selected {
   background: var(--accent-blue);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: bold;
 }

@@ -57,7 +57,7 @@ const DebtManager = () => {
     const now = new Date().setHours(0,0,0,0);
     const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
     if(diffDays < 0) return { text: `${Math.abs(diffDays)} days overdue`, color: 'var(--accent-red)' };
-    if(diffDays === 0) return { text: 'Due Today', color: '#FF9F0A' };
+    if(diffDays === 0) return { text: 'Due Today', color: 'var(--accent-amber)' };
     return { text: `${diffDays} days left`, color: 'var(--accent-blue)' };
   };
 
@@ -99,13 +99,13 @@ const DebtManager = () => {
             className={`toggle-btn ${type === 'owe' ? 'active owe' : ''}`}
             onClick={() => setType('owe')}
           >
-            <ArrowDownRight size={18} /> I Owe Someone
+            <ArrowDownRight size={18} /> I Owe
           </button>
           <button 
             className={`toggle-btn ${type === 'owed' ? 'active owed' : ''}`}
             onClick={() => setType('owed')}
           >
-            <ArrowUpRight size={18} /> Someone Owes Me
+            <ArrowUpRight size={18} /> Owed to Me
           </button>
         </div>
 
@@ -207,7 +207,7 @@ const DebtManager = () => {
             <h3 className="section-title" style={{ margin: 0 }}>Settled History</h3>
             <button 
               onClick={async () => { if(await confirmAction('Are you sure you want to clear all settled debts?')) clearDebtHistory() }}
-              style={{background: 'rgba(255, 69, 58, 0.1)', color: 'var(--accent-red)', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer'}}
+              style={{background: 'color-mix(in srgb, var(--accent-red) 10%, transparent)', color: 'var(--accent-red)', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer'}}
             >
               Clear All
             </button>

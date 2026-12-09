@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, PlusCircle, List, PiggyBank, Users, Briefcase, Settings, BarChart2 } from 'lucide-react';
+import { Wallet, Home, PlusCircle, List, PiggyBank, Users, Briefcase, Settings, BarChart2 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import './TabBar.css';
 
@@ -13,6 +13,7 @@ const TAB_CONFIG = {
   'debts': { path: '/debts', icon: Users, label: 'Debts' },
   'side-accounts': { path: '/side-accounts', icon: Briefcase, label: 'Accounts' },
   'convert': { path: '/convert', icon: ({size}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>, label: 'Convert' },
+  'wallet': { path: '/wallet', icon: Wallet, label: 'Wallet' },
   'settings': { path: '/settings', icon: Settings, label: 'Settings' }
 };
 
@@ -21,6 +22,10 @@ const TabBar = () => {
 
   return (
     <nav className="tab-bar">
+      <div className="tab-brand" aria-hidden="true">
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
+        <span>FinVault</span>
+      </div>
       {tabOrder.map(tabId => {
         if (tabId === 'settings' || tabId === 'more') return null;
         if (tabId === 'savings' && features?.savings === false) return null;

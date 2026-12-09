@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useFinance } from '../context/FinanceContext';
-import { Calendar, ChevronDown, Check, Settings as SettingsIcon, MoreHorizontal, Sliders } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { Calendar, ChevronDown, Check, Settings as SettingsIcon, MoreHorizontal, Sliders, Wallet as WalletIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import './Header.css';
 
 const Header = () => {
-  const { selectedMonth, setSelectedMonth } = useFinance();
+  const { selectedMonth, setSelectedMonth, avatar } = useFinance();
+  const { currentUser } = useAuth();
   const location = useLocation();
   const isDashboard = location.pathname === '/';
   const showMonthPicker = ['/', '/history', '/add'].includes(location.pathname);
@@ -90,26 +92,32 @@ const Header = () => {
 
   return (
     <header className="app-header">
-      <NavLink to="/" className="header-brand">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="header-logo" />
-        <h1 className="header-title">FinVault</h1>
-      </NavLink>
+      {isDashboard ? (
+        <NavLink to="/settings" className="header-avatar" aria-label="Profile and settings">
+          {avatar ? <img src={avatar} alt="Profile" /> : <span>{currentUser?.displayName?.charAt(0) || 'U'}</span>}
+        </NavLink>
+      ) : (
+        <NavLink to="/" className="header-brand">
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="header-logo" />
+          <h1 className="header-title">FinVault</h1>
+        </NavLink>
+      )}
       
       <div className="header-actions">
         {showMonthPicker && (
-          <div className="custom-dropdown-container" ref={dropdownRef} style={{ height: '44px' }}>
+          <div className="custom-dropdown-container" ref={dropdownRef} >
             <div 
-              className="custom-dropdown-trigger glass-panel" 
+              className="custom-dropdown-trigger" 
               onClick={() => setIsOpen(!isOpen)}
-              style={{ height: '100%', padding: '0 16px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxSizing: 'border-box' }}
+              
             >
-              <Calendar size={18} color="var(--text-secondary)" />
-              <span style={{ fontWeight: 'bold', fontSize: '15px', color: 'var(--text-primary)' }}>{getLabel()}</span>
-              <ChevronDown size={16} color="var(--text-secondary)" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}/>
+              <Calendar size={15} />
+              <span>{getLabel()}</span>
+              <ChevronDown size={14} style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}/>
             </div>
             
             {isOpen && (
-              <div className="custom-dropdown-menu glass-panel">
+              <div className="custom-dropdown-menu">
                 <div 
                   className={`dropdown-item ${selectedMonth === 'all' ? 'active' : ''}`}
                   onClick={() => { setSelectedMonth('all'); setIsOpen(false); }}
@@ -154,6 +162,12 @@ const Header = () => {
         )}
 
         {isDashboard && (
+          <NavLink to="/wallet" className="header-icon-btn" aria-label="Wallet Sync" title="Wallet Sync">
+            <WalletIcon size={19} />
+          </NavLink>
+        )}
+
+        {isDashboard && (
           <div className="header-foldable-container" ref={menuRef}>
             <button 
               type="button"
@@ -162,7 +176,7 @@ const Header = () => {
               title="Menu & Options"
               aria-label="Settings and More"
             >
-              <Sliders size={18} />
+              <Sliders size={19} />
               <span className="nav-btn-label">Menu</span>
               <ChevronDown 
                 size={14} 
@@ -175,7 +189,7 @@ const Header = () => {
             </button>
 
             {isMenuOpen && (
-              <div className="header-foldable-menu glass-panel">
+              <div className="header-foldable-menu">
                 <NavLink 
                   to="/settings" 
                   className="header-foldable-item" 
@@ -187,6 +201,20 @@ const Header = () => {
                   <div className="foldable-item-text">
                     <span className="foldable-item-title">Settings</span>
                     <span className="foldable-item-sub">Preferences, profile & tabs</span>
+                  </div>
+                </NavLink>
+
+                <NavLink 
+                  to="/wallet" 
+                  className="header-foldable-item" 
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="foldable-item-icon">
+                    <WalletIcon size={16} />
+                  </div>
+                  <div className="foldable-item-text">
+                    <span className="foldable-item-title">Wallet Sync</span>
+                    <span className="foldable-item-sub">Log Apple Pay taps automatically</span>
                   </div>
                 </NavLink>
 

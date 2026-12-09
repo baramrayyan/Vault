@@ -335,7 +335,7 @@ const SideAccounts = () => {
               <img src={selectedAccount.thumbnail} alt={selectedAccount.name} className="detail-thumbnail" />
             ) : (
               <div className="detail-thumbnail b-thumbnail" style={{ width: '48px', height: '48px' }}>
-                <Briefcase size={26} color="var(--accent-indigo, #5E5CE6)" />
+                <Briefcase size={26} color="var(--accent-indigo, var(--accent-violet))" />
               </div>
             )}
             <div style={{ minWidth: 0 }}>
@@ -362,7 +362,7 @@ const SideAccounts = () => {
           <div className="detail-stats-actions">
             <div className="detail-stats">
               <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>Net Balance</span>
-              <h1 style={{ margin: 0, color: currentStats.net >= 0 ? '#32D74B' : '#FF453A' }}>
+              <h1 style={{ margin: 0, color: currentStats.net >= 0 ? 'var(--accent-color)' : 'var(--accent-red)' }}>
                 {formatCurrency(currentStats.net)}
               </h1>
             </div>
@@ -384,7 +384,7 @@ const SideAccounts = () => {
                 type="button"
                 className="history-action-btn primary-action"
                 onClick={() => setShowAddTxModal(true)}
-                style={{ background: 'var(--accent-indigo, #5E5CE6)', color: '#fff', border: 'none' }}
+                style={{ background: 'var(--accent-indigo, var(--accent-violet))', color: '#fff', border: 'none' }}
               >
                 <Plus size={14} />
                 <span>Log Transaction</span>
@@ -681,7 +681,7 @@ const SideAccounts = () => {
 
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '16px' }}>
                   <button type="button" onClick={() => setEditingAccount(null)} className="submit-btn" style={{ background: 'transparent', border: '1px solid var(--text-secondary)', color: 'var(--text-primary)', margin: 0 }}>Cancel</button>
-                  <button type="submit" className="submit-btn" style={{ background: 'var(--accent-indigo, #5E5CE6)', margin: 0 }}>Save Changes</button>
+                  <button type="submit" className="submit-btn" style={{ background: 'var(--accent-indigo, var(--accent-violet))', margin: 0 }}>Save Changes</button>
                 </div>
               </form>
             </div>
@@ -760,7 +760,7 @@ const SideAccounts = () => {
       {isReordering && (
         <div className="reorder-info-banner glass-panel">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ArrowUpDown size={16} color="var(--accent-indigo, #5E5CE6)" />
+            <ArrowUpDown size={16} color="var(--accent-indigo, var(--accent-violet))" />
             <span style={{ fontSize: '13px', color: 'var(--text-primary)' }}>
               Use <strong>↑ / ↓</strong> buttons or drag cards to reorder your accounts.
             </span>
@@ -778,7 +778,7 @@ const SideAccounts = () => {
       <div className="business-list-master">
         {sideAccounts.length === 0 ? (
           <div className="empty-state glass-panel" style={{ gridColumn: '1 / -1', padding: '48px 24px', textAlign: 'center' }}>
-            <Briefcase size={48} style={{ opacity: 0.5, marginBottom: '16px', color: 'var(--accent-indigo, #5E5CE6)' }} />
+            <Briefcase size={48} style={{ opacity: 0.5, marginBottom: '16px', color: 'var(--accent-indigo, var(--accent-violet))' }} />
             <h3 style={{ marginBottom: '8px' }}>No side accounts yet</h3>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '24px', maxWidth: '360px', margin: '0 auto 24px' }}>
               Create separate accounts to track freelance, business, or specific projects.
@@ -786,7 +786,7 @@ const SideAccounts = () => {
             <button
               type="button"
               className="submit-btn"
-              style={{ maxWidth: '220px', margin: '0 auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'var(--accent-indigo, #5E5CE6)' }}
+              style={{ maxWidth: '220px', margin: '0 auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'var(--accent-indigo, var(--accent-violet))' }}
               onClick={() => setShowCreateModal(true)}
             >
               <Plus size={18} />
@@ -820,7 +820,7 @@ const SideAccounts = () => {
                         <img src={account.thumbnail} alt={account.name} className="b-thumbnail" />
                       ) : (
                         <div className="b-thumbnail">
-                          <Briefcase size={24} color="var(--accent-indigo, #5E5CE6)" />
+                          <Briefcase size={24} color="var(--accent-indigo, var(--accent-violet))" />
                         </div>
                       )}
                       <div className="b-info">
@@ -831,7 +831,7 @@ const SideAccounts = () => {
                     <div className="b-card-right">
                       <div className="b-balance-master">
                         <span className="balance-caption">Net Balance</span>
-                        <h3 style={{ color: stats.net >= 0 ? '#32D74B' : '#FF453A', margin: 0 }}>
+                        <h3 style={{ color: stats.net >= 0 ? 'var(--accent-color)' : 'var(--accent-red)', margin: 0 }}>
                           {formatCurrency(stats.net)}
                         </h3>
                       </div>
@@ -878,7 +878,7 @@ const SideAccounts = () => {
               >
                 <div className="add-account-dashed-content">
                   <div className="b-thumbnail dashed-thumb">
-                    <Plus size={24} color="var(--accent-indigo, #5E5CE6)" />
+                    <Plus size={24} color="var(--accent-indigo, var(--accent-violet))" />
                   </div>
                   <div className="b-info">
                     <h4>New Account</h4>
@@ -975,7 +975,7 @@ const SideAccounts = () => {
                 <button
                   type="submit"
                   className="submit-btn"
-                  style={{ background: 'var(--accent-indigo, #5E5CE6)', margin: 0, flex: 1.5, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  style={{ background: 'var(--accent-indigo, var(--accent-violet))', margin: 0, flex: 1.5, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                 >
                   <Plus size={18} />
                   <span>Create Account</span>

@@ -45,12 +45,12 @@ const Login = () => {
 
   return (
     <div className="auth-container">
-      <div className="auth-card glass-panel">
+      <div className="auth-card">
         <img src={`${import.meta.env.BASE_URL}logo.png`} alt="FinVault Logo" className="auth-logo" />
         <h2>Welcome Back</h2>
         <p>Login to access your financial vault.</p>
 
-        {error && <div style={{background: 'rgba(255, 69, 58, 0.1)', color: '#FF453A', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px'}}>{error}</div>}
+        {error && <div className="auth-error" style={{background: 'color-mix(in srgb, var(--accent-red) 10%, transparent)', color: 'var(--accent-red)', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px'}}>{error}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div>
@@ -71,11 +71,6 @@ const Login = () => {
               onChange={(e) => setPassword(e.target.value)} 
               required 
               placeholder="••••••••"
-              style={{
-                width: '100%', padding: '14px 16px', borderRadius: 'var(--border-radius-sm)',
-                background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
-              }}
             />
           </div>
           <button type="submit" disabled={loading} className="auth-btn">
@@ -83,8 +78,8 @@ const Login = () => {
           </button>
         </form>
 
-        <div style={{marginTop: '16px'}}>
-          <button onClick={handleDemo} disabled={loading} className="auth-btn" style={{background: 'rgba(128,128,128,0.2)', width: '100%', marginTop: 0}}>
+        <div className="auth-secondary">
+          <button onClick={handleDemo} disabled={loading} className="auth-btn secondary">
             Use Demo Account
           </button>
         </div>

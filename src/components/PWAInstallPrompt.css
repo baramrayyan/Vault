@@ -6,17 +6,14 @@
   width: calc(100% - 40px);
   max-width: 400px;
   background: var(--bg-tertiary);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
   border-radius: var(--border-radius-lg);
   padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   z-index: 1000;
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 .pwa-content {
@@ -49,7 +46,7 @@
 
 .pwa-install-btn {
   background: var(--accent-blue);
-  color: white;
+  color: var(--on-accent);
   border: none;
   padding: 8px 16px;
   border-radius: 20px;
@@ -84,3 +81,12 @@
     transform: none;
   }
 }
+
+/* Revolut layer */
+.pwa-install-banner {
+  bottom: calc(66px + env(safe-area-inset-bottom)); border-radius: 18px;
+  background: var(--bg-secondary); border: 1px solid var(--hairline-strong);
+}
+.pwa-icon { border-radius: 12px; }
+.pwa-install-btn { background: var(--btn-primary-bg); color: var(--btn-primary-fg); border-radius: 999px; font-weight: 600; }
+@media (min-width: 800px) { .pwa-install-banner { bottom: 20px; } }

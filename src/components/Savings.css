@@ -28,7 +28,7 @@
 .progress-bar-container {
   width: 100%;
   height: 12px;
-  background: rgba(255, 159, 10, 0.2);
+  background: color-mix(in srgb, var(--accent-amber) 20%, transparent);
   border-radius: 6px;
   overflow: hidden;
   margin-top: 16px;
@@ -36,7 +36,7 @@
 
 .progress-bar {
   height: 100%;
-  background: #FF9F0A;
+  background: var(--accent-amber);
   transition: width 0.5s ease;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .savings-btn {
-  background: #FF9F0A;
+  background: var(--accent-amber);
 }
 
 .outline-btn {
@@ -75,3 +75,16 @@
   border: 1px solid var(--text-secondary);
   color: var(--text-primary);
 }
+
+/* Revolut layer */
+.savings-container { display: flex; flex-direction: column; gap: 14px; }
+.savings-container .glass-panel { border-radius: 20px; }
+.savings-progress { padding: 20px; }
+.p-label { font-size: 13px; color: var(--text-secondary); }
+.p-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.progress-percent { font-weight: 700; color: var(--accent-blue); }
+.progress-bar-bg { height: 6px; border-radius: 999px; background: var(--bg-tertiary); overflow: hidden; }
+.progress-bar-fill { border-radius: 999px; background: var(--accent-blue); transition: width .6s var(--ease-out); }
+.savings-btn, .outline-btn { border-radius: 999px; }
+.outline-btn { background: var(--bg-tertiary); color: var(--text-primary); border: none; }
+.input-group label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 6px; display: block; }

@@ -82,14 +82,14 @@ const Savings = () => {
         <p className="progress-percent">{progress.toFixed(1)}% Reached</p>
         
         {isGoalReached && (
-          <div style={{marginTop: '16px', background: 'rgba(50, 215, 75, 0.1)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(50, 215, 75, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+          <div style={{marginTop: '16px', background: 'color-mix(in srgb, var(--accent-color) 10%, transparent)', padding: '16px', borderRadius: '8px', border: '1px solid color-mix(in srgb, var(--accent-color) 30%, transparent)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
             <div>
-              <h3 style={{margin: '0 0 4px 0', color: '#32D74B'}}>Goal Reached! 🎉</h3>
+              <h3 style={{margin: '0 0 4px 0', color: 'var(--accent-color)'}}>Goal Reached!</h3>
               <p style={{margin: 0, fontSize: '13px', color: 'var(--text-secondary)'}}>You've achieved your savings goal.</p>
             </div>
             <button 
               onClick={() => setShowCompleteConfirm(true)} 
-              style={{background: '#32D74B', color: '#000', border: 'none', padding: '8px 16px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer'}}
+              style={{background: 'var(--accent-color)', color: 'var(--on-accent)', border: 'none', padding: '8px 16px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer'}}
             >
               Complete & Reset
             </button>
@@ -99,7 +99,7 @@ const Savings = () => {
         {showCompleteConfirm && (
           <div className="modal-overlay">
             <div className="glass-panel" style={{padding: '24px', maxWidth: '400px', width: '90%', margin: '0 auto'}}>
-              <h3 style={{color: '#32D74B', margin: '0 0 8px 0'}}>Complete Goal? 🎉</h3>
+              <h3 style={{color: 'var(--accent-color)', margin: '0 0 8px 0'}}>Complete Goal?</h3>
               <p style={{color: 'var(--text-secondary)', marginBottom: '24px', fontSize: '14px', lineHeight: '1.5'}}>
                 This will archive this goal as completed and reset your active savings history so you can start fresh. Are you sure you want to proceed?
               </p>
@@ -117,7 +117,7 @@ const Savings = () => {
                     setShowCompleteConfirm(false);
                   }} 
                   className="submit-btn" 
-                  style={{background: '#32D74B', color: '#000', margin: 0, padding: '8px 16px', fontWeight: 'bold'}}
+                  style={{background: 'var(--accent-color)', color: 'var(--on-accent)', margin: 0, padding: '8px 16px', fontWeight: 'bold'}}
                 >
                   Confirm & Reset
                 </button>
@@ -226,13 +226,13 @@ const Savings = () => {
                 key={t.id} 
                 className={`transaction-card glass-panel ${isSelected ? 'selected' : ''}`}
                 onClick={() => toggleSelect(t.id)}
-                style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', border: isSelected ? '1px solid var(--accent-blue)' : '1px solid rgba(128,128,128,0.1)'}}
+                style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', border: isSelected ? '1px solid var(--accent-blue)' : '1px solid var(--hairline-strong)'}}
               >
                 <div className="transaction-info" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
                   <div className="checkbox-wrapper">
                     {isSelected ? <CheckSquare size={20} color="var(--accent-blue)"/> : <Square size={20} color="var(--text-secondary)"/>}
                   </div>
-                  <div className="t-icon income" style={{background: 'rgba(50, 215, 75, 0.2)', color: 'var(--accent-color)', padding: '10px', borderRadius: '8px'}}>
+                  <div className="t-icon income" style={{background: 'color-mix(in srgb, var(--accent-color) 20%, transparent)', color: 'var(--accent-color)', padding: '10px', borderRadius: '8px'}}>
                     <FileText size={18}/>
                   </div>
                   <div>

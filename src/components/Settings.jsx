@@ -20,7 +20,8 @@ const ALL_TABS = [
   { id: 'stats', label: 'Yearly Stats' },
   { id: 'debts', label: 'Debts' },
   { id: 'side-accounts', label: 'Side Accounts' },
-  { id: 'convert', label: 'Convert Currency' }
+  { id: 'convert', label: 'Convert Currency' },
+  { id: 'wallet', label: 'Wallet Sync' }
 ];
 
 const DEFAULT_DASHBOARD_LAYOUT = [
@@ -296,8 +297,8 @@ const Settings = () => {
 
             {layoutSavedMsg && (
               <div style={{
-                background: 'rgba(50, 215, 75, 0.15)',
-                color: '#32D74B',
+                background: 'color-mix(in srgb, var(--accent-color) 15%, transparent)',
+                color: 'var(--accent-color)',
                 padding: '12px 16px',
                 borderRadius: '8px',
                 marginBottom: '16px',
@@ -342,7 +343,7 @@ const Settings = () => {
                       background: widget.visible ? 'var(--accent-blue)' : 'transparent', 
                       transition: 'all 0.2s ease' 
                     }}>
-                      {widget.visible && <Check size={14} color="#fff" strokeWidth={3} />}
+                      {widget.visible && <Check size={14} color="var(--on-accent)" strokeWidth={3} />}
                     </div>
                     <span style={{ fontWeight: widget.visible ? '600' : 'normal', fontSize: '15px' }}>
                       {widget.label}
@@ -416,7 +417,7 @@ const Settings = () => {
                 style={{ 
                   background: 'var(--bg-tertiary)', 
                   color: 'var(--text-primary)', 
-                  border: '1px solid rgba(128,128,128,0.2)', 
+                  border: '1px solid var(--hairline-strong)', 
                   padding: '12px 18px', 
                   borderRadius: '8px', 
                   fontWeight: 'bold', 
@@ -461,8 +462,8 @@ const Settings = () => {
             {isDemo && <p style={{color: 'var(--accent-blue)', fontSize: '13px', marginBottom: '16px'}}>You are using the demo account. Credentials cannot be changed.</p>}
             {authMsg.text && (
               <div style={{
-                background: authMsg.type === 'error' ? 'rgba(255, 69, 58, 0.1)' : 'rgba(50, 215, 75, 0.1)',
-                color: authMsg.type === 'error' ? '#FF453A' : '#32D74B',
+                background: authMsg.type === 'error' ? 'color-mix(in srgb, var(--accent-red) 10%, transparent)' : 'color-mix(in srgb, var(--accent-color) 10%, transparent)',
+                color: authMsg.type === 'error' ? 'var(--accent-red)' : 'var(--accent-color)',
                 padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px'
               }}>
                 {authMsg.text}
@@ -479,7 +480,7 @@ const Settings = () => {
                   style={{
                     width: '100%', padding: '12px', borderRadius: 'var(--border-radius-sm)',
                     background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                    border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
+                    border: '1px solid var(--hairline-strong)', boxSizing: 'border-box'
                   }}
                 />
               </div>
@@ -500,7 +501,7 @@ const Settings = () => {
                   style={{
                     width: '100%', padding: '12px', borderRadius: 'var(--border-radius-sm)',
                     background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                    border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
+                    border: '1px solid var(--hairline-strong)', boxSizing: 'border-box'
                   }}
                 />
               </div>
@@ -515,11 +516,11 @@ const Settings = () => {
                   style={{
                     width: '100%', padding: '12px', borderRadius: 'var(--border-radius-sm)',
                     background: 'var(--bg-tertiary)', color: 'var(--text-primary)',
-                    border: '1px solid rgba(128,128,128,0.2)', boxSizing: 'border-box'
+                    border: '1px solid var(--hairline-strong)', boxSizing: 'border-box'
                   }}
                 />
               </div>
-              <button type="submit" disabled={isDemo} style={{background: 'var(--accent-blue)', color: '#fff', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: isDemo ? 'not-allowed' : 'pointer', opacity: isDemo ? 0.5 : 1}}>
+              <button type="submit" disabled={isDemo} style={{background: 'var(--accent-blue)', color: 'var(--on-accent)', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: isDemo ? 'not-allowed' : 'pointer', opacity: isDemo ? 0.5 : 1}}>
                 Save Changes
               </button>
             </form>
@@ -712,7 +713,7 @@ const Settings = () => {
                             style={{padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border-light)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', width: '100%'}}
                             autoFocus
                           />
-                          <button type="button" onClick={saveEditedCategory} style={{background: 'transparent', border: 'none', color: '#32D74B', cursor: 'pointer', padding: '4px'}}><Check size={16}/></button>
+                          <button type="button" onClick={saveEditedCategory} style={{background: 'transparent', border: 'none', color: 'var(--accent-color)', cursor: 'pointer', padding: '4px'}}><Check size={16}/></button>
                           <button type="button" onClick={() => setEditingCat({ type: null, oldName: null, newName: '' })} style={{background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '4px'}}><X size={16}/></button>
                         </div>
                       ) : (
@@ -780,7 +781,7 @@ const Settings = () => {
             </div>
             <div style={{display: 'flex', gap: '12px', width: '100%'}}>
               <button type="button" onClick={() => setShowAvatarModal(false)} style={{flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid var(--border-light)', background: 'transparent', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: 'bold'}}>Cancel</button>
-              <button type="button" onClick={handleSaveAvatar} style={{flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: 'var(--accent-blue)', color: '#fff', cursor: 'pointer', fontWeight: 'bold'}}>Save</button>
+              <button type="button" onClick={handleSaveAvatar} style={{flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: 'var(--accent-blue)', color: 'var(--on-accent)', cursor: 'pointer', fontWeight: 'bold'}}>Save</button>
             </div>
           </div>
         </div>

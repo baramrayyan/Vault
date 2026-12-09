@@ -18,29 +18,31 @@ import {
   TrendingDown,
   Wallet
 } from 'lucide-react';
+import { Banknote as CatBanknote, Laptop as CatLaptop, TrendingUp as CatTrend, Gift as CatGift, Home as CatHome, ShoppingCart as CatCart, Lightbulb as CatBulb, Car as CatCar, Clapperboard as CatFilm, ShoppingBag as CatBag, UtensilsCrossed as CatFood, Pill as CatPill, Plane as CatPlane, Tag as CatTag } from 'lucide-react';
 import DayPicker from './DayPicker';
 import CurrencyConverter from './CurrencyConverter';
 import './TransactionForm.css';
 
-const CATEGORY_EMOJIS = {
-  Salary: '💰',
-  Freelance: '💻',
-  Investments: '📈',
-  Gift: '🎁',
-  Rent: '🏠',
-  Groceries: '🛒',
-  Utilities: '💡',
-  Transportation: '🚗',
-  Entertainment: '🎬',
-  Shopping: '🛍️',
-  Food: '🍔',
-  Health: '💊',
-  Travel: '✈️',
-  Other: '🏷️'
+const CATEGORY_ICONS = {
+  Salary: CatBanknote,
+  Freelance: CatLaptop,
+  Investments: CatTrend,
+  Gift: CatGift,
+  Rent: CatHome,
+  Groceries: CatCart,
+  Utilities: CatBulb,
+  Transportation: CatCar,
+  Entertainment: CatFilm,
+  Shopping: CatBag,
+  Food: CatFood,
+  Health: CatPill,
+  Travel: CatPlane,
+  Other: CatTag
 };
 
 const getCategoryEmoji = (name) => {
-  return CATEGORY_EMOJIS[name] || '🏷️';
+  const Icon = CATEGORY_ICONS[name] || CatTag;
+  return <Icon size={15} strokeWidth={2.2} />;
 };
 
 const evaluateExpression = (expr) => {
@@ -394,7 +396,7 @@ const TransactionForm = ({
             className="ios-pill account-pill"
             onClick={() => setShowAccountModal(true)}
           >
-            <Briefcase size={13} color="var(--accent-indigo, #5E5CE6)" />
+            <Briefcase size={13} color="var(--accent-indigo, var(--accent-violet))" />
             <span className="ios-pill-text">{activeAccountObj.name}</span>
             <ChevronDown size={14} className="ios-pill-arrow" />
           </button>
@@ -620,7 +622,7 @@ const TransactionForm = ({
                 }}
               >
                 <div className="ios-acc-icon main">
-                  <Wallet size={20} color="#32D74B" />
+                  <Wallet size={20} color="var(--accent-color)" />
                 </div>
                 <div className="ios-acc-info">
                   <h4>Main Vault</h4>
@@ -647,7 +649,7 @@ const TransactionForm = ({
                       <img src={acc.thumbnail} alt={acc.name} className="ios-acc-thumb" />
                     ) : (
                       <div className="ios-acc-icon side">
-                        <Briefcase size={20} color="var(--accent-indigo, #5E5CE6)" />
+                        <Briefcase size={20} color="var(--accent-indigo, var(--accent-violet))" />
                       </div>
                     )}
                     <div className="ios-acc-info">
@@ -720,7 +722,7 @@ const TransactionForm = ({
             <button
               type="button"
               className="submit-btn"
-              style={{ width: '100%', margin: 0, background: 'var(--accent-indigo, #5E5CE6)' }}
+              style={{ width: '100%', margin: 0, background: 'var(--accent-indigo, var(--accent-violet))' }}
               onClick={() => setShowDateModal(false)}
             >
               Done

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import './Stats.css';
 import { useFinance } from '../context/FinanceContext';
 import { BarChart2, TrendingUp, TrendingDown, Award, AlertCircle } from 'lucide-react';
 
@@ -66,71 +67,71 @@ const Stats = () => {
   }, [stats]);
 
   return (
-    <div className="stats-container" style={{animation: 'fadeIn 0.3s ease-out'}}>
-      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px'}}>
-        <h2 className="section-title" style={{margin: 0}}>Yearly Overview</h2>
+    <div className="stats-container">
+      <div className="stats-head">
+        <h2 className="stats-title">Analytics</h2>
         <select 
           value={selectedYear} 
           onChange={e => setSelectedYear(e.target.value)}
-          style={{background: 'var(--bg-tertiary)', border: 'none', color: 'var(--text-primary)', padding: '6px 12px', borderRadius: '8px', outline: 'none'}}
+          className="stats-year-select"
         >
           {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>
 
-      <div className="stats-grid" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px'}}>
-        <div className="glass-panel" style={{padding: '16px'}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-color)', marginBottom: '8px'}}>
-            <TrendingUp size={20} /> <span style={{fontWeight: 'bold', fontSize: '14px'}}>Top Income</span>
+      <div className="stats-top-grid">
+        <div className="stats-tile">
+          <div className="stats-tile-head income">
+            <span className="stats-tile-icon"><TrendingUp size={16} /></span> <span>Top Income</span>
           </div>
           {stats.highestInc ? (
             <>
-              <h3 style={{margin: '0 0 4px 0'}}>{stats.highestInc[0]}</h3>
-              <p style={{margin: 0, color: 'var(--text-secondary)', fontSize: '14px'}}>{formatCurrency(stats.highestInc[1])}</p>
+              <h3 className="stats-tile-name">{stats.highestInc[0]}</h3>
+              <p className="stats-num stats-tile-amt">{formatCurrency(stats.highestInc[1])}</p>
             </>
-          ) : <p style={{color: 'var(--text-secondary)'}}>No data</p>}
+          ) : <p className="stats-nodata">No data</p>}
         </div>
         
-        <div className="glass-panel" style={{padding: '16px'}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-red)', marginBottom: '8px'}}>
-            <TrendingDown size={20} /> <span style={{fontWeight: 'bold', fontSize: '14px'}}>Top Expense</span>
+        <div className="stats-tile">
+          <div className="stats-tile-head expense">
+            <span className="stats-tile-icon"><TrendingDown size={16} /></span> <span>Top Expense</span>
           </div>
           {stats.highestExp ? (
             <>
-              <h3 style={{margin: '0 0 4px 0'}}>{stats.highestExp[0]}</h3>
-              <p style={{margin: 0, color: 'var(--text-secondary)', fontSize: '14px'}}>{formatCurrency(stats.highestExp[1])}</p>
+              <h3 className="stats-tile-name">{stats.highestExp[0]}</h3>
+              <p className="stats-num stats-tile-amt">{formatCurrency(stats.highestExp[1])}</p>
             </>
-          ) : <p style={{color: 'var(--text-secondary)'}}>No data</p>}
+          ) : <p className="stats-nodata">No data</p>}
         </div>
       </div>
 
       {yearlyInsights.activeMonths > 0 && (
-        <div className="glass-panel" style={{padding: '24px', marginBottom: '24px'}}>
-          <h3 style={{margin: '0 0 16px 0', fontSize: '16px'}}>Yearly Insights</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
-            <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)' }}>
-               <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Avg Monthly Spend</span>
-               <span style={{ fontWeight: 'bold', fontSize: '16px', color: 'var(--text-primary)' }}>{formatCurrency(yearlyInsights.avgMonthlyExp)}</span>
+        <div className="stats-card">
+          <h3 className="stats-card-title">Yearly insights</h3>
+          <div className="stats-insights-grid">
+            <div className="stats-insight">
+               <span className="stats-insight-label">Avg Monthly Spend</span>
+               <span className="stats-num stats-insight-value">{formatCurrency(yearlyInsights.avgMonthlyExp)}</span>
             </div>
-            <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)' }}>
-               <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Yearly Net</span>
-               <span style={{ fontWeight: 'bold', fontSize: '16px', color: yearlyInsights.yearlyNet >= 0 ? '#32D74B' : '#FF453A' }}>{yearlyInsights.yearlyNet >= 0 ? '+' : ''}{formatCurrency(yearlyInsights.yearlyNet)}</span>
+            <div className="stats-insight">
+               <span className="stats-insight-label">Yearly Net</span>
+               <span className="stats-num stats-insight-value" style={{ color: yearlyInsights.yearlyNet >= 0 ? 'var(--accent-color)' : 'var(--accent-red)' }}>{yearlyInsights.yearlyNet >= 0 ? '+' : ''}{formatCurrency(yearlyInsights.yearlyNet)}</span>
             </div>
-            <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)' }}>
-               <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Peak Expense</span>
-               <span style={{ fontWeight: 'bold', fontSize: '15px', color: 'var(--text-primary)' }}>{yearlyInsights.highestMonthExp && yearlyInsights.highestMonthExp.expense > 0 ? monthLabels[yearlyInsights.highestMonthExp.month - 1] : 'N/A'}</span>
-               {yearlyInsights.highestMonthExp && yearlyInsights.highestMonthExp.expense > 0 && <span style={{ fontSize: '11px', color: '#ff9f43' }}>{formatCurrency(yearlyInsights.highestMonthExp.expense)}</span>}
+            <div className="stats-insight">
+               <span className="stats-insight-label">Peak Expense</span>
+               <span className="stats-num stats-insight-value">{yearlyInsights.highestMonthExp && yearlyInsights.highestMonthExp.expense > 0 ? monthLabels[yearlyInsights.highestMonthExp.month - 1] : 'N/A'}</span>
+               {yearlyInsights.highestMonthExp && yearlyInsights.highestMonthExp.expense > 0 && <span className="stats-num stats-insight-sub">{formatCurrency(yearlyInsights.highestMonthExp.expense)}</span>}
             </div>
-            <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)' }}>
-               <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Active Months</span>
-               <span style={{ fontWeight: 'bold', fontSize: '16px', color: 'var(--text-primary)' }}>{yearlyInsights.activeMonths}</span>
+            <div className="stats-insight">
+               <span className="stats-insight-label">Active Months</span>
+               <span className="stats-num stats-insight-value">{yearlyInsights.activeMonths}</span>
             </div>
           </div>
         </div>
       )}
 
-      <div className="glass-panel" style={{padding: '24px'}}>
-        <h3 style={{margin: '0 0 24px 0', fontSize: '16px'}}>Monthly Breakdown</h3>
+      <div className="stats-card">
+        <h3 className="stats-card-title">Monthly breakdown</h3>
         <div className="chart-container" style={{display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '200px', gap: '4px'}}>
           {stats.months.map((m, i) => {
             const incHeight = stats.maxVal > 0 ? (m.income / stats.maxVal) * 100 : 0;
@@ -145,17 +146,17 @@ const Stats = () => {
                 onClick={() => setHoveredMonth(hoveredMonth === i ? null : i)}
               >
                 {hoveredMonth === i && (
-                  <div className="glass-panel" style={{position: 'absolute', bottom: 'calc(100% + 8px)', zIndex: 10, padding: '12px', width: 'max-content', pointerEvents: 'none', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-secondary)', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', border: '1px solid rgba(128,128,128,0.2)'}}>
+                  <div className="stats-tooltip" style={{position: 'absolute', bottom: 'calc(100% + 8px)', zIndex: 10, padding: '12px', width: 'max-content', pointerEvents: 'none', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-secondary)', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', border: '1px solid var(--hairline-strong)'}}>
                     <span style={{color: 'var(--text-primary)', fontWeight: 'bold', fontSize: '12px', marginBottom: '4px'}}>{monthLabels[i]} {selectedYear}</span>
                     <span style={{color: 'var(--accent-color)', fontSize: '13px', display: 'flex', justifyContent: 'space-between', gap: '16px'}}><span>Income:</span> <span>{formatCurrency(m.income)}</span></span>
                     <span style={{color: 'var(--accent-red)', fontSize: '13px', display: 'flex', justifyContent: 'space-between', gap: '16px'}}><span>Expense:</span> <span>{formatCurrency(m.expense)}</span></span>
-                    <div style={{height: '1px', background: 'rgba(128,128,128,0.2)', margin: '4px 0'}}></div>
-                    <span style={{fontWeight: 'bold', fontSize: '13px', color: net >= 0 ? '#32D74B' : '#FF453A', display: 'flex', justifyContent: 'space-between', gap: '16px'}}><span>Net:</span> <span>{net >= 0 ? '+' : ''}{formatCurrency(net)}</span></span>
+                    <div style={{height: '1px', background: 'var(--hairline-strong)', margin: '4px 0'}}></div>
+                    <span style={{fontWeight: 'bold', fontSize: '13px', color: net >= 0 ? 'var(--accent-color)' : 'var(--accent-red)', display: 'flex', justifyContent: 'space-between', gap: '16px'}}><span>Net:</span> <span>{net >= 0 ? '+' : ''}{formatCurrency(net)}</span></span>
                   </div>
                 )}
                 <div style={{display: 'flex', gap: '2px', height: '160px', alignItems: 'flex-end', width: '100%', justifyContent: 'center'}}>
-                  <div style={{width: '40%', height: `${incHeight}%`, background: 'var(--accent-color)', borderRadius: '2px 2px 0 0', minHeight: incHeight > 0 ? '4px' : '0'}}></div>
-                  <div style={{width: '40%', height: `${expHeight}%`, background: 'var(--accent-red)', borderRadius: '2px 2px 0 0', minHeight: expHeight > 0 ? '4px' : '0'}}></div>
+                  <div style={{width: '40%', height: `${incHeight}%`, background: 'var(--accent-color)', borderRadius: '4px 4px 1px 1px', minHeight: incHeight > 0 ? '4px' : '0'}}></div>
+                  <div style={{width: '40%', height: `${expHeight}%`, background: 'var(--accent-red)', borderRadius: '4px 4px 1px 1px', minHeight: expHeight > 0 ? '4px' : '0'}}></div>
                 </div>
                 <span style={{fontSize: '10px', color: 'var(--text-secondary)'}}>{monthLabels[i]}</span>
               </div>

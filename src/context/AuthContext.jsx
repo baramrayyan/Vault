@@ -7,7 +7,9 @@ import {
   onAuthStateChanged,
   updateProfile,
   updatePassword,
-  sendEmailVerification
+  sendEmailVerification,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from 'firebase/auth';
 
 const AuthContext = createContext();
@@ -59,6 +61,13 @@ export const AuthProvider = ({ children }) => {
     return Promise.reject("Cannot change demo account password");
   };
 
+  // Re-checks the signed-in user's email + password before sensitive actions (e.g. revealing the wallet code).
+  const verifyPassword = (password) => {
+    if (!currentUser) return Promise.reject(new Error('Not signed in'));
+    const p = currentUser.email === 'demo@finvault.com' && password === 'demo' ? 'demo123' : password;
+    return reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, p));
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
@@ -73,7 +82,8 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     updateUserName,
-    updateUserPassword
+    updateUserPassword,
+    verifyPassword
   };
 
   return (
