@@ -5,9 +5,11 @@ import { useAuth } from '../context/AuthContext';
 import {
   Moon, Sun, Trash2, Plus, CheckSquare, Square, LogOut, ArrowUp, ArrowDown,
   Edit2, Check, X, ChevronDown, LayoutDashboard, User, Sliders, ToggleRight,
-  Layers, Tag, CheckCircle2, RotateCcw, Wallet, ArrowRight
+  Layers, Tag, CheckCircle2, RotateCcw, Wallet, ArrowRight, Smartphone, Copy, Code2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { widgetApiUrl } from '../lib/walletSync';
+import { SCRIPTABLE_WIDGETS } from '../lib/scriptableWidgets';
 import './Settings.css';
 
 const CURRENCIES = ['🇯🇴 JOD', '🇺🇸 USD', '🇪🇺 EUR', '🇬🇧 GBP', '🇯🇵 JPY', '🇦🇺 AUD', '🇨🇦 CAD', '🇨🇭 CHF', '🇨🇳 CNY', '🇮🇳 INR', '🇧🇷 BRL'];
@@ -40,7 +42,7 @@ const DEFAULT_DASHBOARD_LAYOUT = [
 ];
 
 const Settings = () => {
-  const { theme, currency, monthlyBudget, categories, tabOrder, dashboardActions, features, excludedFromAvg, dashboardLayout, updateSettings, confirmAction } = useFinance();
+  const { theme, currency, monthlyBudget, categories, tabOrder, dashboardActions, features, excludedFromAvg, dashboardLayout, updateSettings, confirmAction, widgetCode, createWidgetApi, disableWidgetApi } = useFinance();
   const { currentUser, logout, updateUserName, updateUserPassword } = useAuth();
   const navigate = useNavigate();
 
@@ -51,7 +53,8 @@ const Settings = () => {
     preferences: false,
     features: false,
     tabs: false,
-    categories: false
+    categories: false,
+    widgets: false
   });
 
   const toggleSection = (key) => {
@@ -70,7 +73,8 @@ const Settings = () => {
       preferences: nextState,
       features: nextState,
       tabs: nextState,
-      categories: nextState
+      categories: nextState,
+      widgets: nextState
     });
   };
 
@@ -164,12 +168,57 @@ const Settings = () => {
   const [authMsg, setAuthMsg] = useState({ type: '', text: '' });
   const [monthlyBudgetDraft, setMonthlyBudgetDraft] = useState(String(monthlyBudget || ''));
   const [budgetSaved, setBudgetSaved] = useState(false);
+  const [widgetCopied, setWidgetCopied] = useState('');
+  const [widgetError, setWidgetError] = useState('');
+  const [widgetBusy, setWidgetBusy] = useState(false);
+  const [selectedWidget, setSelectedWidget] = useState('balance');
 
   useEffect(() => {
     setMonthlyBudgetDraft(monthlyBudget ? String(monthlyBudget) : '');
   }, [monthlyBudget]);
 
   const isDemo = currentUser?.email === 'demo@finvault.com';
+
+  const widgetUrl = widgetCode && currentUser?.uid ? widgetApiUrl(currentUser.uid, widgetCode) : '';
+
+  const copyWidgetText = async (value, key) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setWidgetCopied(key);
+      setTimeout(() => setWidgetCopied(''), 1800);
+    } catch {
+      window.prompt('Copy this text:', value);
+    }
+  };
+
+  const handleCreateWidgetApi = async () => {
+    setWidgetBusy(true);
+    setWidgetError('');
+    try {
+      await createWidgetApi();
+    } catch (error) {
+      console.error(error);
+      setWidgetError(error?.code === 'permission-denied'
+        ? 'Firebase denied link creation. Confirm the published rule allows signed-in writes under widgetApi/{uid}/tokens/{token}, with uid matching your account.'
+        : `Could not create the link${error?.code ? ` (${error.code})` : ''}. Check your connection and try again.`);
+    } finally {
+      setWidgetBusy(false);
+    }
+  };
+
+  const handleDisableWidgetApi = async () => {
+    if (!await confirmAction('Revoke the Scriptable widget link? Existing widgets will stop refreshing.')) return;
+    setWidgetBusy(true);
+    setWidgetError('');
+    try {
+      await disableWidgetApi();
+    } catch (error) {
+      console.error(error);
+      setWidgetError('Could not revoke the link. Check your Firestore rules and try again.');
+    } finally {
+      setWidgetBusy(false);
+    }
+  };
 
   const handleThemeChange = (newTheme) => {
     updateSettings('preferences', { theme: newTheme, currency });
@@ -398,6 +447,79 @@ const Settings = () => {
                 Save Changes
               </button>
             </form>
+          </div>
+        )}
+      </div>
+
+      {/* IOS SCRIPTABLE WIDGETS */}
+      <div className="settings-accordion-card glass-panel">
+        <div
+          className="settings-accordion-header"
+          onClick={() => toggleSection('widgets')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="settings-header-left">
+            <div className="settings-header-icon"><Smartphone size={20} color="var(--accent-blue)" /></div>
+            <div>
+              <h3 className="settings-header-title">iOS widgets · Scriptable</h3>
+              <p className="settings-header-desc">Create a private read-only link and choose a widget design</p>
+            </div>
+          </div>
+          <div className={`section-chevron ${openSections.widgets ? 'rotated' : ''}`}><ChevronDown size={20} /></div>
+        </div>
+
+        {openSections.widgets && (
+          <div className="settings-accordion-body settings-widget-body">
+            <p className="subtext">Vault publishes a small snapshot for your widgets: display name, monthly totals, budget, savings, and the five latest transaction details. Your email and sign-in information are not included. Anyone who gets your API link can read this snapshot, so keep it private.</p>
+
+            {widgetError && <div className="settings-widget-error">{widgetError}</div>}
+            {!widgetCode ? (
+              <button type="button" className="settings-widget-button" onClick={handleCreateWidgetApi} disabled={widgetBusy}>
+                <Code2 size={16} /> {widgetBusy ? 'Creating link…' : 'Create my widget API link'}
+              </button>
+            ) : (
+              <>
+                <label className="settings-widget-label" htmlFor="widget-api-url">Your private widget API link</label>
+                <div className="settings-widget-link-row">
+                  <input id="widget-api-url" className="settings-widget-link" readOnly value={widgetUrl} onFocus={e => e.target.select()} />
+                  <button type="button" className="settings-widget-button" onClick={() => copyWidgetText(widgetUrl, 'link')}>
+                    {widgetCopied === 'link' ? <Check size={16} /> : <Copy size={16} />} {widgetCopied === 'link' ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+                <button type="button" className="settings-widget-revoke" onClick={handleDisableWidgetApi} disabled={widgetBusy}>
+                  {widgetBusy ? 'Revoking…' : 'Revoke link'}
+                </button>
+              </>
+            )}
+
+            <div className="settings-widget-instructions">
+              <h4>Set up Scriptable widgets</h4>
+              <p>Install Scriptable, create a new script, copy one design below into it, and run it once. Then add a Scriptable widget to your Home Screen, long-press it, choose <em>Edit Widget</em>, and select that script. Create another script for each design you want to use.</p>
+              {!widgetCode ? (
+                <p className="settings-widget-muted">Create your API link above to generate scripts with your link already filled in.</p>
+              ) : (
+                <>
+                  <div className="settings-widget-designs">
+                    {SCRIPTABLE_WIDGETS.map(design => (
+                      <button key={design.id} type="button" className={`settings-widget-design ${selectedWidget === design.id ? 'active' : ''}`} onClick={() => setSelectedWidget(design.id)}>
+                        <strong>{design.title}</strong><span>{design.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {(() => {
+                    const design = SCRIPTABLE_WIDGETS.find(item => item.id === selectedWidget) || SCRIPTABLE_WIDGETS[0];
+                    const script = design.makeScript(widgetUrl);
+                    return <>
+                      <pre className="settings-widget-code settings-widget-script">{script}</pre>
+                      <button type="button" className="settings-widget-copy" onClick={() => copyWidgetText(script, 'script')}>
+                        {widgetCopied === 'script' ? <Check size={15} /> : <Copy size={15} />} {widgetCopied === 'script' ? 'Script copied' : `Copy ${design.title} script`}
+                      </button>
+                    </>;
+                  })()}
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>

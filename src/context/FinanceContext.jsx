@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { collection, getDocs, addDoc, doc, setDoc, deleteDoc, onSnapshot, query, where, runTransaction, serverTimestamp, deleteField } from 'firebase/firestore';
-import { generateWalletCode, parseWalletAmount, matchCardToAccount, localDateTime } from '../lib/walletSync';
+import { generateWalletCode, parseWalletAmount, matchCardToAccount, resolveWalletCategory, localDateTime } from '../lib/walletSync';
 import { useAuth } from './AuthContext';
 import { db } from '../firebase';
 
@@ -50,6 +50,7 @@ export const FinanceProvider = ({ children }) => {
     { id: 'debts', visible: true, label: 'Urgent Debts' }
   ]);
   const [walletCode, setWalletCode] = useState(null);
+  const [widgetCode, setWidgetCode] = useState(null);
   const [walletLog, setWalletLog] = useState([]); // most recent auto-logged taps (this session)
   const [walletError, setWalletError] = useState(null);
   const [features, setFeatures] = useState({
@@ -140,6 +141,7 @@ export const FinanceProvider = ({ children }) => {
               if (d.data().avatar !== undefined) setAvatar(d.data().avatar);
               if (d.data().excludedFromAvg) setExcludedFromAvg(d.data().excludedFromAvg);
               setWalletCode(d.data().walletCode || null);
+              setWidgetCode(d.data().widgetCode || null);
               if (d.data().sideAccountsOrder) {
                 setSideAccountsOrder(d.data().sideAccountsOrder);
                 try {
@@ -479,9 +481,14 @@ export const FinanceProvider = ({ children }) => {
         const type = isIncome ? 'income' : 'expense';
         const account = matchCardToAccount(data.card, accts);
         const pool = account ? stxs.filter(t => t.accountId === account.id) : txs;
-        const prev = pool.find(t => (t.reason || '').toLowerCase() === merchant.toLowerCase() && t.type === type);
-        const fallback = (cats?.[type] || []).includes('Other') ? 'Other' : (cats?.[type]?.[0] || 'General');
-        const category = (data.category && data.category.toString().trim()) || prev?.category || fallback;
+        const prev = pool
+          .filter(t => (t.reason || '').trim().toLowerCase() === merchant.toLowerCase() && t.type === type)
+          .sort((a, b) => {
+            const dateA = new Date(a.date || a.dateAdded || 0).getTime() || 0;
+            const dateB = new Date(b.date || b.dateAdded || 0).getTime() || 0;
+            return dateB - dateA;
+          })[0];
+        const category = resolveWalletCategory(data.category, prev?.category, cats?.[type] || DEFAULT_CATEGORIES[type]);
         try {
           await runTransaction(db, async (t) => {
             const fresh = await t.get(itemDoc.ref);
@@ -538,6 +545,28 @@ export const FinanceProvider = ({ children }) => {
     }
   };
 
+  const createWidgetApi = async () => {
+    if (!currentUser) throw new Error('Sign in before creating a widget API link.');
+    const code = generateWalletCode();
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const initialData = {
+      name: currentUser.displayName || 'My Vault', currency: currency.split(' ').pop(), month,
+      income: 0, expense: 0, savings: 0, remaining: 0, savingsGoal: Number(savingsGoal) || 0,
+      monthlyBudget: Number(monthlyBudget) || 0, recentTransactions: [], updatedAt: Date.now()
+    };
+    await setDoc(doc(db, 'widgetApi', currentUser.uid, 'tokens', code), { payload: JSON.stringify(initialData) });
+    await setDoc(doc(db, `users/${currentUser.uid}/settings`, 'preferences'), { widgetCode: code }, { merge: true });
+    setWidgetCode(code);
+  };
+
+  const disableWidgetApi = async () => {
+    if (!currentUser || !widgetCode) return;
+    await deleteDoc(doc(db, 'widgetApi', currentUser.uid, 'tokens', widgetCode));
+    await setDoc(doc(db, `users/${currentUser.uid}/settings`, 'preferences'), { widgetCode: deleteField() }, { merge: true });
+    setWidgetCode(null);
+  };
+
   // Calculations
   const monthlyTransactions = transactions.filter(t =>
     selectedMonth === 'all' || String(t.date || '').slice(0, 7) === selectedMonth
@@ -552,6 +581,34 @@ export const FinanceProvider = ({ children }) => {
 
   // Monthly balance
   const remaining = income - expense - savingsThisMonth;
+
+  // Keep the read-only Scriptable snapshot current as transactions and profile settings change.
+  useEffect(() => {
+    if (!currentUser || !widgetCode || db.app.options.apiKey === 'YOUR_API_KEY') return;
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthTransactions = transactions.filter(t => String(t.date || '').slice(0, 7) === month);
+    const incomeTotal = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const expenseTotal = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const savings = monthTransactions.filter(t => t.type === 'savings').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const accountNames = Object.fromEntries(sideAccounts.map(account => [account.id, account.name]));
+    const recentTransactions = [
+      ...transactions.map(t => ({ ...t, accountName: 'Main account' })),
+      ...sideAccountTxs.map(t => ({ ...t, accountName: accountNames[t.accountId] || 'Side account' }))
+    ]
+      .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+      .slice(0, 5)
+      .map(t => ({ reason: t.reason || t.category || 'Transaction', category: t.category || 'General', type: t.type, amount: Number(t.amount) || 0, date: t.date || '', accountName: t.accountName }));
+    const payload = {
+      name: currentUser.displayName || 'My Vault', currency: currency.split(' ').pop(), month,
+      income: incomeTotal, expense: expenseTotal, savings,
+      remaining: incomeTotal - expenseTotal - savings,
+      savingsGoal: Number(savingsGoal) || 0, savingsAdded: Number(savingsAdded) || 0,
+      monthlyBudget: Number(monthlyBudget) || 0, recentTransactions, updatedAt: Date.now()
+    };
+    setDoc(doc(db, 'widgetApi', currentUser.uid, 'tokens', widgetCode), { payload: JSON.stringify(payload) }, { merge: true })
+      .catch(error => console.warn('Widget API snapshot update failed:', error));
+  }, [currentUser?.uid, currentUser?.displayName, widgetCode, transactions, sideAccountTxs, sideAccounts, currency, savingsGoal, savingsAdded, monthlyBudget]);
 
   // Formatting helper
   const formatCurrency = (amount) => {
@@ -613,7 +670,8 @@ export const FinanceProvider = ({ children }) => {
       transactions, monthlyTransactions, debts, sideAccounts: orderedSideAccounts, sideAccountsOrder, reorderSideAccounts, sideAccountTxs, loading, savingsGoal, income, expense, remaining, savingsAdded,
       theme, currency, monthlyBudget, categories, selectedMonth, setSelectedMonth, tabOrder, dashboardActions, features, dashboardLayout, avatar, excludedFromAvg,
       addTransaction, removeTransaction, updateTransaction, clearTransactions, clearSavingsHistory, completeSavingsGoal, addDebt, removeDebt, settleDebt, clearDebtHistory, addSideAccountTx, removeSideAccountTx, updateSideAccountTx, clearSideAccountTxs, addSideAccount, removeSideAccount, updateSideAccount, updateSettings, formatCurrency, getCurrencySymbol, formatDateToRelative, confirmAction,
-      walletCode, walletLog, walletError, createWalletCode, disableWalletSync
+      walletCode, walletLog, walletError, createWalletCode, disableWalletSync,
+      widgetCode, createWidgetApi, disableWidgetApi
     }}>
       {children}
       {confirmConfig && (

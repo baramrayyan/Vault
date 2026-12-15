@@ -18,6 +18,11 @@ export const walletInboxUrl = (code) => {
   return `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/walletInbox/${code}/items?key=${apiKey}`;
 };
 
+export const widgetApiUrl = (uid, code) => {
+  const { projectId, apiKey } = db.app.options;
+  return `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/widgetApi/${uid}/tokens/${code}?key=${apiKey}`;
+};
+
 // Shortcuts sends localized amounts like "€12,34", "1.234,56 €", "$1,234.56" or "-12.5".
 export const parseWalletAmount = (raw) => {
   if (typeof raw === 'number') return Math.abs(raw);
@@ -52,6 +57,25 @@ export const matchCardToAccount = (card, sideAccounts) => {
     const w = (a.walletCard || '').trim().toLowerCase();
     return w && (c.includes(w) || w.includes(c));
   }) || null;
+};
+
+// Keep Wallet-imported categories aligned with the user's current category list.
+export const resolveWalletCategory = (candidate, previousCategory, categories) => {
+  const available = Array.isArray(categories)
+    ? categories.map((category) => String(category).trim()).filter(Boolean)
+    : [];
+  const findAvailable = (value) => {
+    const normalized = String(value || '').trim().toLowerCase();
+    return normalized
+      ? available.find((category) => category.toLowerCase() === normalized)
+      : undefined;
+  };
+
+  return findAvailable(candidate)
+    || findAvailable(previousCategory)
+    || findAvailable('Other')
+    || available[0]
+    || 'General';
 };
 
 export const localDateTime = (d = new Date()) => {

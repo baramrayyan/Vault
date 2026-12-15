@@ -287,14 +287,15 @@ const WalletSync = () => {
             <strong>Add "Get Contents of URL".</strong> Paste your private link as the URL. Tap the arrow to show more: set Method to <em>POST</em> and Request Body to <em>JSON</em>.
           </li>
           <li>
-            <strong>Add the details.</strong> Add a field named <code>fields</code> of type <em>Dictionary</em>. Inside it, add three <em>Dictionary</em> fields named <code>merchant</code>, <code>amount</code> and <code>card</code>. Inside each one, add a <em>Text</em> field named <code>stringValue</code> and pick the matching value from the Shortcut Input: <em>Merchant</em>, <em>Amount</em>, and <em>Card or Pass</em>.
+            <strong>Add the details.</strong> Add a field named <code>fields</code> of type <em>Dictionary</em>. Inside it, add three <em>Dictionary</em> fields named <code>merchant</code>, <code>amount</code> and <code>card</code>. Inside each one, add a <em>Text</em> field named <code>stringValue</code> and pick the matching value from the Shortcut Input: <em>Merchant</em>, <em>Amount</em>, and <em>Card or Pass</em>. You can also add a <code>category</code> dictionary with a text value matching one of your Vault expense categories. If you leave it out, Vault reuses the category from your latest transaction at that shop when available, then falls back to your <em>Other</em> or first expense category.
             <pre className="ws-code">{`fields
 ├ merchant → stringValue: Merchant
 ├ amount   → stringValue: Amount
-└ card     → stringValue: Card or Pass`}</pre>
+├ card     → stringValue: Card or Pass
+└ category → stringValue: (optional Vault category)`}</pre>
           </li>
           <li>
-            <strong>Done.</strong> Pay with Apple Pay. The tap appears in Vault within seconds, with the category you used last time for that shop.
+            <strong>Done.</strong> Pay with Apple Pay. The tap appears in Vault within seconds, using a category from your Vault category list.
           </li>
         </ol>
       </section>
