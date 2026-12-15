@@ -461,8 +461,8 @@ export const FinanceProvider = ({ children }) => {
 
 
   // ---------- Wallet sync (Apple Pay taps from the iOS Shortcut) ----------
-  const latestRef = useRef({ transactions: [], sideAccountTxs: [], sideAccounts: [], categories: DEFAULT_CATEGORIES });
-  latestRef.current = { transactions, sideAccountTxs, sideAccounts, categories };
+  const latestRef = useRef({ sideAccounts: [], categories: DEFAULT_CATEGORIES });
+  latestRef.current = { sideAccounts, categories };
 
   useEffect(() => {
     if (!currentUser || !walletCode) return;
@@ -474,21 +474,13 @@ export const FinanceProvider = ({ children }) => {
         if (inFlight.has(itemDoc.id)) return;
         inFlight.add(itemDoc.id);
         const data = itemDoc.data();
-        const { transactions: txs, sideAccountTxs: stxs, sideAccounts: accts, categories: cats } = latestRef.current;
+        const { sideAccounts: accts, categories: cats } = latestRef.current;
         const amount = parseWalletAmount(data.amount);
         const merchant = (data.merchant || 'Card payment').toString().trim().slice(0, 120) || 'Card payment';
         const isIncome = (data.type || '').toString().toLowerCase().startsWith('inc');
         const type = isIncome ? 'income' : 'expense';
         const account = matchCardToAccount(data.card, accts);
-        const pool = account ? stxs.filter(t => t.accountId === account.id) : txs;
-        const prev = pool
-          .filter(t => (t.reason || '').trim().toLowerCase() === merchant.toLowerCase() && t.type === type)
-          .sort((a, b) => {
-            const dateA = new Date(a.date || a.dateAdded || 0).getTime() || 0;
-            const dateB = new Date(b.date || b.dateAdded || 0).getTime() || 0;
-            return dateB - dateA;
-          })[0];
-        const category = resolveWalletCategory(data.category, prev?.category, cats?.[type] || DEFAULT_CATEGORIES[type]);
+        const category = resolveWalletCategory(data.category, cats?.[type] || DEFAULT_CATEGORIES[type]);
         try {
           await runTransaction(db, async (t) => {
             const fresh = await t.get(itemDoc.ref);

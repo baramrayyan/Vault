@@ -60,7 +60,8 @@ export const matchCardToAccount = (card, sideAccounts) => {
 };
 
 // Keep Wallet-imported categories aligned with the user's current category list.
-export const resolveWalletCategory = (candidate, previousCategory, categories) => {
+// Missing or stale categories stay explicit so the user can classify them later.
+export const resolveWalletCategory = (candidate, categories) => {
   const available = Array.isArray(categories)
     ? categories.map((category) => String(category).trim()).filter(Boolean)
     : [];
@@ -71,11 +72,7 @@ export const resolveWalletCategory = (candidate, previousCategory, categories) =
       : undefined;
   };
 
-  return findAvailable(candidate)
-    || findAvailable(previousCategory)
-    || findAvailable('Other')
-    || available[0]
-    || 'General';
+  return findAvailable(candidate) || 'Unspecified';
 };
 
 export const localDateTime = (d = new Date()) => {
